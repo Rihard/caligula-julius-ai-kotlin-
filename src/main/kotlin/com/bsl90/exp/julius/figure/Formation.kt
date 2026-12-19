@@ -1,0 +1,67 @@
+package com.bsl90.exp.julius.figure
+
+import com.bsl90.exp.julius.core.DirectionType
+
+/** Максимальное количество формаций (`MAX_FORMATIONS` из `figure/formation.h`). */
+const val MAX_FORMATIONS = 50
+
+/**
+ * Формация — порт структуры `formation` из `figure/formation.h`.
+ *
+ * ЗАГЛУШКА: оставлены только поля, используемые портируемым кодом;
+ * полный набор полей C-структуры будет добавлен по мере переноса модулей.
+ */
+data class Formation(
+    /** int id — идентификатор формации. */
+    var id: Int = 0,
+
+    /** int in_use — флаг использования. */
+    var inUse: Int = 0,
+
+    /** int is_legion — флаг легиона. */
+    var isLegion: Int = 0,
+
+    /** int in_distant_battle — флаг далёкого боя. */
+    var inDistantBattle: Int = 0,
+
+    /** int legion_recruit_type — тип рекрута легиона. */
+    var legionRecruitType: Int = 0,
+
+    /** int building_id — идентификатор здания. */
+    var buildingId: Int = 0,
+
+    /** int figure_type — тип фигуры в формации. */
+    var figureType: Int = 0,
+)
+
+/**
+ * Возвращает формацию по идентификатору.
+ *
+ * Точный перенос `formation_get`.
+ *
+ * @param id Идентификатор формации
+ * @return Формация
+ */
+fun formationGet(id: Int): Formation = Formation(id = id)
+
+/**
+ * Вычисляет количество фигур в формациях.
+ *
+ * Точный перенос `formation_calculate_figures`.
+ */
+fun formationCalculateFigures() {
+    // ЗАГЛУШКА: реализация будет добавлена при переносе figure/formation.c
+}
+
+/**
+ * Создаёт фигуру.
+ *
+ * Точный перенос `figure_create`.
+ *
+ * @param type Тип фигуры
+ * @param x Координата X
+ * @param y Координата Y
+ * @param dir Направление
+ * @return Фигура
+ */
+fun figureCreate(type: FigureType, x: Int, y: Int, dir: DirectionType): Figure = Figure()

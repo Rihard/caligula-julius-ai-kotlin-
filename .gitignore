@@ -6,6 +6,9 @@
 /CMakeSettings.json*
 /CMakePresets.json*
 
+# Maven
+/target/
+
 # Generated resources
 src/platform/version.c
 res/version.rc
