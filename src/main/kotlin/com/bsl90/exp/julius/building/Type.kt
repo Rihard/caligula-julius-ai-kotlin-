@@ -94,28 +94,51 @@ enum class BuildingType(val value: Int) {
 
     /** BUILDING_POTTERY_WORKSHOP = 114 */
     POTTERY_WORKSHOP(114),
+
+    /** BUILDING_FORT_LEGIONARIES = 40 */
+    FORT_LEGIONARIES(40),
+
+    /** BUILDING_FORT_JAVELIN = 44 */
+    FORT_JAVELIN(44),
+
+    /** BUILDING_FORT_MOUNTED = 45 */
+    FORT_MOUNTED(45),
+
+    /** BUILDING_DISTRIBUTION_CENTER_UNUSED = 50 */
+    DISTRIBUTION_CENTER_UNUSED(50),
+
+    /** BUILDING_GATEHOUSE = 58 */
+    GATEHOUSE(58),
+
+    /** BUILDING_SENATE = 85 */
+    SENATE(85),
+
+    /** BUILDING_WHEAT_FARM = 100 */
+    WHEAT_FARM(100),
+
+    /** BUILDING_VEGETABLE_FARM = 101 */
+    VEGETABLE_FARM(101),
+
+    /** BUILDING_FRUIT_FARM = 102 */
+    FRUIT_FARM(102),
+
+    /** BUILDING_OLIVE_FARM = 103 */
+    OLIVE_FARM(103),
+
+    /** BUILDING_VINES_FARM = 104 */
+    VINES_FARM(104),
+
+    /** BUILDING_PIG_FARM = 105 */
+    PIG_FARM(105),
     ;
 
     companion object {
         /**
-         * Возвращает тип здания по числовому значению.
+         * Находит константу по числовому значению.
          *
-         * @param value Числовое значение
-         * @return Тип здания или `null`, если не найден
+         * @param value Числовое значение типа здания
+         * @return Константа или `null`, если не найдена
          */
         fun fromValue(value: Int): BuildingType? = entries.find { it.value == value }
     }
 }
-
-/**
- * Проверка, является ли тип здания домом (`building_is_house`).
- *
- * Точный перенос: `type >= BUILDING_HOUSE_VACANT_LOT && type <= BUILDING_HOUSE_LUXURY_PALACE`
- * (диапазон 10..29). House-константы диапазона в enum [BuildingType] не добавлены —
- * сравнение по числовому `value` достаточно, как в C.
- *
- * @param type Тип здания
- * @return `true`, если тип попадает в диапазон домов
- */
-fun buildingIsHouse(type: BuildingType): Boolean =
-    type.value in 10..29

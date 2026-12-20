@@ -1,20 +1,89 @@
 package com.bsl90.exp.julius.building
 
+import com.bsl90.exp.julius.city.ResourceType
+import com.bsl90.exp.julius.city.WARNING_DATA_LIMIT_REACHED
+import com.bsl90.exp.julius.city.cityBuildingsRemoveBarracks
+import com.bsl90.exp.julius.city.cityBuildingsRemoveDistributionCenter
+import com.bsl90.exp.julius.city.cityBuildingsRemoveDock
+import com.bsl90.exp.julius.city.cityBuildingsRemoveHippodrome
+import com.bsl90.exp.julius.city.cityBuildingsRemoveSenate
+import com.bsl90.exp.julius.city.cityBuildingsUnknownValue
+import com.bsl90.exp.julius.city.cityPopulationRemoveHomeRemoved
+import com.bsl90.exp.julius.city.cityWarningShow
+import com.bsl90.exp.julius.core.Buffer
+import com.bsl90.exp.julius.figure.formationLegionDeleteForFort
+import com.bsl90.exp.julius.game.gameUndoContainsBuilding
+import com.bsl90.exp.julius.map.mapBuildingTilesRemove
+import com.bsl90.exp.julius.map.mapDesirabilityGetMax
+import com.bsl90.exp.julius.map.mapElevationAt
+import com.bsl90.exp.julius.map.mapGridOffset
+import com.bsl90.exp.julius.map.mapRandomGet
+import com.bsl90.exp.julius.map.mapRoutingUpdateLand
+import com.bsl90.exp.julius.map.mapTerrainIsAdjacentToWater
+import com.bsl90.exp.julius.map.mapTilesUpdateAllAqueducts
+import com.bsl90.exp.julius.map.mapTilesUpdateAllRoads
+import com.bsl90.exp.julius.map.mapTilesUpdateAllWalls
+
 /**
- * Здание — порт модуля `building/building.c` (+ `building/building.h`).
+ * Здания — порт модуля `building/building.c` (+ `building/building.h`).
  *
- * Один C-модуль — один Kotlin-файл: здесь живут структура `building`,
- * union-holder `building.data` со всеми ветками (`dock`, `market`, `granary`,
- * `industry`, `entertainment`, `house`) и константы размеров массивов.
+ * Один C-модуль — один Kotlin-файл: здесь живут структура `building`
+ * (union-holder [BuildingData] со всеми ветками), модульное состояние
+ * (реестр [BuildingList] и счётчики [BuildingExtraState]) и все функции
+ * модуля.
  *
- * ЗАГЛУШКА: common-часть перенесена полностью (все поля, используемые
- * сериализацией `building_state.c` и портируемым кодом); заполнение полей
- * происходит при переносе соответствующих модулей. Union-алиасы
- * `subtype.house_level` и `sentiment.house_happiness` represent-ятся
- * отдельными полями [subtypeHouseLevel] и [sentimentHouseHappiness] —
+ * Странности оригинала, сохранённые при переносе:
+ * - [buildingCreate] не присваивает `id` — полагается на то, что `id`
+ *   проставлен [buildingClearAll] или [buildingLoadState];
+ * - [buildingMain] — guard ровно 9 итераций, fallback — здание реестра
+ *   с индексом 0;
+ * - [buildingSaveState]/[buildingLoadState] — `skip(4)` сразу после
+ *   `highest_id_ever` (итого 8 байт на поле);
+ * - [buildingUpdateState] — promotion CREATED → IN_USE до ветки удаления;
+ * - [buildingClearRelatedData] — семь независимых `if` (не else-if);
+ * - [buildingUpdateDesirability] — elevation-ветвление с default +18;
+ * - [buildingClearAll] — обнуляет слоты от 0 (включая нулевой), остальные
+ *   обходы — от 1.
+ *
+ * Union-алиасы `subtype.house_level` и `sentiment.house_happiness` represent-ятся
+ * отдельными полями [Building.subtypeHouseLevel] и [Building.sentimentHouseHappiness] —
  * в Kotlin нет union, а «какое поле union используем — неважно» (комментарий
  * есть в C-оригинале).
+ *
+ * **Заглушки зависимостей:** [buildingPropertiesForType], [buildingStorageDelete],
+ * city-модуль (`cityBuildings*`, [cityPopulationRemoveHomeRemoved], [cityWarningShow]),
+ * [formationLegionDeleteForFort], [gameUndoContainsBuilding] и map-модуль (`map*`) —
+ * до переноса соответствующих C-модулей.
  */
+
+/** Максимальное число зданий в реестре (`MAX_BUILDINGS` из `building/building.c`). */
+const val MAX_BUILDINGS = 2000
+
+/** Тип мастерской «виноград → вино» (`WORKSHOP_VINES_TO_WINE` из `game/resource.h`). */
+private const val WORKSHOP_VINES_TO_WINE = 2
+
+/** Тип мастерской «оливки → масло» (`WORKSHOP_OLIVES_TO_OIL` из `game/resource.h`). */
+private const val WORKSHOP_OLIVES_TO_OIL = 1
+
+/** Тип мастерской «железо → оружие» (`WORKSHOP_IRON_TO_WEAPONS` из `game/resource.h`). */
+private const val WORKSHOP_IRON_TO_WEAPONS = 3
+
+/** Тип мастерской «лес → мебель» (`WORKSHOP_TIMBER_TO_FURNITURE` из `game/resource.h`). */
+private const val WORKSHOP_TIMBER_TO_FURNITURE = 4
+
+/** Тип мастерской «глина → керамика» (`WORKSHOP_CLAY_TO_POTTERY` из `game/resource.h`). */
+private const val WORKSHOP_CLAY_TO_POTTERY = 5
+
+/** Тип мастерской «нет переработки» (`WORKSHOP_NONE` из `game/resource.h`). */
+private const val WORKSHOP_NONE = 0
+
+/**
+ * Здание — порт структуры `building` из `building/building.h`.
+ *
+ * Union-алиасы `subtype.house_level` и `sentiment.house_happiness` represent-ятся
+ * отдельными полями [subtypeHouseLevel] и [sentimentHouseHappiness] — см. KDoc файла.
+ */
+
 data class Building(
     /** int id — идентификатор здания. */
     var id: Int = 0,
@@ -431,33 +500,565 @@ data class HouseData(
     /** unsigned char evolve_text_id — текст эволюции. */
     var evolveTextId: Int = 0,
 )
+/**
+ * Реестр всех зданий — порт `static building all_buildings[MAX_BUILDINGS]`.
+ *
+ * Массив мутабельных [Building]; [buildingGet] возвращает `items[id]`
+ * (аналог указателя `&all_buildings[id]`). Инициализация — значения по
+ * умолчанию [Building] (аналог C-static zero-инициализации; отклонение:
+ * `type` равен дефолту data class `THEATER`, а не 0). `id` присваивается
+ * только в [buildingClearAll] и [buildingLoadState].
+ */
+private object BuildingList {
+    /** Ячейки реестра зданий. */
+    val items: Array<Building> = Array(MAX_BUILDINGS) { Building() }
+}
 
 /**
- * Возвращает здание по идентификатору.
+ * Служебные счётчики — порт `static struct { ... } extra` из `building/building.c`.
+ */
+private object BuildingExtraState {
+    /** int highest_id_in_use — максимальный занятый слот. */
+    var highestIdInUse: Int = 0
+
+    /** int highest_id_ever — максимальный занятый слот за всю игру. */
+    var highestIdEver: Int = 0
+
+    /** int created_sequence — счётчик созданий зданий. */
+    var createdSequence: Int = 0
+
+    /** int incorrect_houses — счётчик повреждённых домов. */
+    var incorrectHouses: Int = 0
+
+    /** int unfixable_houses — счётчик нечинимых домов. */
+    var unfixableHouses: Int = 0
+}
+
+/**
+ * Сбрасывает все поля здания к дефолтам (`resetBuilding`).
  *
- * Точный перенос `building_get`.
+ * Аналог `memset(b, 0, sizeof(building))` из C: все поля получают значения
+ * по умолчанию data class [Building]. Отклонение от строгого нуля: `type`
+ * сбрасывается к дефолту `THEATER` (дефолт data class), а не к `0`
+ * (`BUILDING_NONE`) — в enum [BuildingType] нет константы со значением 0.
+ *
+ * @param b Здание
+ */
+private fun resetBuilding(b: Building) {
+    b.id = 0
+    b.state = 0
+    b.factionId = 0
+    b.unknownValue = 0
+    b.size = 0
+    b.houseIsMerged = 0
+    b.houseSize = 0
+    b.x = 0
+    b.y = 0
+    b.gridOffset = 0
+    b.type = BuildingType.THEATER
+    b.subtypeHouseLevel = 0
+    b.roadNetworkId = 0
+    b.createdSequence = 0
+    b.housesCovered = 0
+    b.percentageHousesCovered = 0
+    b.housePopulation = 0
+    b.housePopulationRoom = 0
+    b.distanceFromEntry = 0
+    b.houseHighestPopulation = 0
+    b.houseUnreachableTicks = 0
+    b.roadAccessX = 0
+    b.roadAccessY = 0
+    b.figureId = 0
+    b.figureId2 = 0
+    b.immigrantFigureId = 0
+    b.figureId4 = 0
+    b.figureSpawnDelay = 0
+    b.figureRoamDirection = 0
+    b.hasWaterAccess = false
+    b.prevPartBuildingId = 0
+    b.nextPartBuildingId = 0
+    b.loadsStored = 0
+    b.hasWellAccess = 0
+    b.numWorkers = 0
+    b.laborCategory = 0
+    b.outputResourceId = 0
+    b.hasRoadAccess = 0
+    b.houseCriminalActive = 0
+    b.damageRisk = 0
+    b.fireRisk = 0
+    b.fireDuration = 0
+    b.fireProof = 0
+    b.houseFigureGenerationDelay = 0
+    b.houseTaxCoverage = 0
+    b.formationId = 0
+    b.data = BuildingData()
+    b.taxIncomeOrStorage = 0
+    b.houseDaysWithoutFood = 0
+    b.ruinHasPlague = 0
+    b.desirability = 0
+    b.isDeleted = 0
+    b.isAdjacentToWater = 0
+    b.storageId = 0
+    b.sentimentHouseHappiness = 0
+    b.showOnProblemOverlay = 0
+}
+
+/**
+ * Удаляет здание (`building_delete`, private).
+ *
+ * Точный перенос: `building_clear_related_data(b)` + `memset` + восстановление
+ * `id` (оригинал сохраняет `id` после memset).
+ *
+ * @param b Здание
+ */
+private fun buildingDelete(b: Building) {
+    buildingClearRelatedData(b)
+    val id = b.id
+    resetBuilding(b)
+    b.id = id
+}
+
+/**
+ * Возвращает здание по идентификатору (`building_get`).
+ *
+ * Точный перенос: `building_get` возвращает `&all_buildings[id]` — указатель
+ * на ячейку реестра. Реестр хранит мутабельные ссылки, поэтому возвращается
+ * сам элемент [BuildingList.items] (аналог указателя).
  *
  * @param id Идентификатор здания
- * @return Здание
+ * @return Здание из реестра
  */
-fun buildingGet(id: Int): Building = Building(id = id)
+fun buildingGet(id: Int): Building = BuildingList.items[id]
 
 /**
- * Возвращает количество активных зданий данного типа.
+ * Возвращает главное здание составного (`building_main`).
  *
- * Точный перенос `building_count_active` из `building/count.h`.
+ * Точный перенос: идёт по цепочке `prev_part_building_id` не более 9 шагов;
+ * если у текущего здания `prev_part_building_id <= 0` — оно главное.
+ * Если цепочка не замыкается за 9 шагов — возвращается `&all_buildings[0]`.
+ *
+ * @param b Здание
+ * @return Главное здание составного
+ */
+fun buildingMain(b: Building): Building {
+    var current = b
+    for (guard in 0 until 9) {
+        if (current.prevPartBuildingId <= 0) {
+            return current
+        }
+        current = BuildingList.items[current.prevPartBuildingId]
+    }
+    return BuildingList.items[0]
+}
+
+/**
+ * Возвращает следующее здание составного (`building_next`).
+ *
+ * Точный перенос: `&all_buildings[b->next_part_building_id]`.
+ *
+ * @param b Здание
+ * @return Следующее здание составного
+ */
+fun buildingNext(b: Building): Building = BuildingList.items[b.nextPartBuildingId]
+
+/**
+ * Создаёт здание (`building_create`).
+ *
+ * Точный перенос: ищет первый свободный слот (состояние `UNUSED` и отсутствие
+ * в истории undo) с индекса 1; при переполнении показывает предупреждение
+ * [WARNING_DATA_LIMIT_REACHED] и возвращает `&all_buildings[0]`.
+ *
+ * Странности оригинала, сохранённые при переносе:
+ * - `id` не присваивается — полагается на то, что `id` проставлен
+ *   [buildingClearAll] или [buildingLoadState];
+ * - `subtype.house_level` и `subtype.workshop_type` — одно поле union
+ *   ([Building.subtypeHouseLevel]): сначала пишется уровень дома, затем
+ *   для мастерских — тип переработки.
+ *
+ * @param type Тип создаваемого здания
+ * @param x Координата X
+ * @param y Координата Y
+ * @return Созданное здание (или `&all_buildings[0]` при переполнении)
+ */
+fun buildingCreate(type: BuildingType, x: Int, y: Int): Building {
+    var b: Building? = null
+    for (i in 1 until MAX_BUILDINGS) {
+        if (BuildingList.items[i].state == BuildingState.UNUSED.value && !gameUndoContainsBuilding(i)) {
+            b = BuildingList.items[i]
+            break
+        }
+    }
+    if (b == null) {
+        cityWarningShow(WARNING_DATA_LIMIT_REACHED)
+        return BuildingList.items[0]
+    }
+
+    val props = buildingPropertiesForType(type)
+    b.data = BuildingData()
+    b.state = BuildingState.CREATED.value
+    b.factionId = 1
+    b.unknownValue = cityBuildingsUnknownValue()
+    b.type = type
+    b.size = props.size
+    b.createdSequence = BuildingExtraState.createdSequence++
+    b.sentimentHouseHappiness = 50
+    b.distanceFromEntry = 0
+
+    // House size: SMALL_TENT(10)..LUXURY_PALACE(29) — числовые диапазоны,
+    // house-константы в enum BuildingType не добавлены (см. buildingIsHouse).
+    b.houseSize = 0
+    if (type.value in 10..19) { // BUILDING_HOUSE_SMALL_TENT(10)..BUILDING_HOUSE_MEDIUM_INSULA(19)
+        b.houseSize = 1
+    } else if (type.value in 20..23) { // BUILDING_HOUSE_LARGE_INSULA(20)..BUILDING_HOUSE_MEDIUM_VILLA(23)
+        b.houseSize = 2
+    } else if (type.value in 24..27) { // BUILDING_HOUSE_LARGE_VILLA(24)..BUILDING_HOUSE_MEDIUM_PALACE(27)
+        b.houseSize = 3
+    } else if (type.value in 28..29) { // BUILDING_HOUSE_LARGE_PALACE(28)..BUILDING_HOUSE_LUXURY_PALACE(29)
+        b.houseSize = 4
+    }
+
+    // subtype.house_level — уровень дома (union-алиас `subtype`).
+    if (buildingIsHouse(type)) {
+        b.subtypeHouseLevel = type.value - 10 // BUILDING_HOUSE_VACANT_LOT = 10
+    } else {
+        b.subtypeHouseLevel = 0
+    }
+
+    // output_resource_id + subtype.workshop_type (то же поле union).
+    when (type) {
+        BuildingType.WHEAT_FARM -> b.outputResourceId = ResourceType.WHEAT.value
+        BuildingType.VEGETABLE_FARM -> b.outputResourceId = ResourceType.VEGETABLES.value
+        BuildingType.FRUIT_FARM -> b.outputResourceId = ResourceType.FRUIT.value
+        BuildingType.OLIVE_FARM -> b.outputResourceId = ResourceType.OLIVES.value
+        BuildingType.VINES_FARM -> b.outputResourceId = ResourceType.VINES.value
+        BuildingType.PIG_FARM -> b.outputResourceId = ResourceType.MEAT.value
+        BuildingType.MARBLE_QUARRY -> b.outputResourceId = ResourceType.MARBLE.value
+        BuildingType.IRON_MINE -> b.outputResourceId = ResourceType.IRON.value
+        BuildingType.TIMBER_YARD -> b.outputResourceId = ResourceType.TIMBER.value
+        BuildingType.CLAY_PIT -> b.outputResourceId = ResourceType.CLAY.value
+        BuildingType.WINE_WORKSHOP -> {
+            b.outputResourceId = ResourceType.WINE.value
+            b.subtypeHouseLevel = WORKSHOP_VINES_TO_WINE
+        }
+        BuildingType.OIL_WORKSHOP -> {
+            b.outputResourceId = ResourceType.OIL.value
+            b.subtypeHouseLevel = WORKSHOP_OLIVES_TO_OIL
+        }
+        BuildingType.WEAPONS_WORKSHOP -> {
+            b.outputResourceId = ResourceType.WEAPONS.value
+            b.subtypeHouseLevel = WORKSHOP_IRON_TO_WEAPONS
+        }
+        BuildingType.FURNITURE_WORKSHOP -> {
+            b.outputResourceId = ResourceType.FURNITURE.value
+            b.subtypeHouseLevel = WORKSHOP_TIMBER_TO_FURNITURE
+        }
+        BuildingType.POTTERY_WORKSHOP -> {
+            b.outputResourceId = ResourceType.POTTERY.value
+            b.subtypeHouseLevel = WORKSHOP_CLAY_TO_POTTERY
+        }
+        else -> b.outputResourceId = ResourceType.NONE.value
+    }
+
+    if (type == BuildingType.GRANARY) {
+        val granary = GranaryData()
+        granary.resourceStored[ResourceType.NONE.value] = 2400
+        b.data = b.data.copy(granary = granary)
+    }
+
+    b.x = x
+    b.y = y
+    b.gridOffset = mapGridOffset(x, y)
+    b.houseFigureGenerationDelay = mapRandomGet(b.gridOffset) and 0x7f
+    b.figureRoamDirection = b.houseFigureGenerationDelay and 6
+    b.fireProof = props.fireProof
+    b.isAdjacentToWater = mapTerrainIsAdjacentToWater(x, y, b.size)
+    return b
+}
+
+/**
+ * Очищает связанные данные здания (`building_clear_related_data`).
+ *
+ * Точный перенос: семь независимых `if` (не else-if) — оригинал пишет
+ * именно так.
+ *
+ * @param b Здание
+ */
+fun buildingClearRelatedData(b: Building) {
+    if (b.storageId != 0) {
+        buildingStorageDelete(b.storageId)
+        b.storageId = 0
+    }
+    if (b.type == BuildingType.SENATE) {
+        cityBuildingsRemoveSenate(b)
+    }
+    if (b.type == BuildingType.DOCK) {
+        cityBuildingsRemoveDock()
+    }
+    if (b.type == BuildingType.BARRACKS) {
+        cityBuildingsRemoveBarracks(b)
+    }
+    if (b.type == BuildingType.DISTRIBUTION_CENTER_UNUSED) {
+        cityBuildingsRemoveDistributionCenter(b)
+    }
+    if (b.type == BuildingType.FORT) {
+        formationLegionDeleteForFort(b)
+    }
+    if (b.type == BuildingType.HIPPODROME) {
+        cityBuildingsRemoveHippodrome()
+    }
+}
+
+/**
+ * Обновляет состояние всех зданий (`building_update_state`).
+ *
+ * Точный перенос: обход слотов с 1; promotion CREATED → IN_USE до ветки
+ * удаления; флаги пересчёта стен/акведуков/дорог/рельефа собираются в цикле
+ * и применяются после.
+ */
+fun buildingUpdateState() {
+    var landRecalc = 0
+    var wallRecalc = 0
+    var roadRecalc = 0
+    var aqueductRecalc = 0
+    for (i in 1 until MAX_BUILDINGS) {
+        val b = BuildingList.items[i]
+        if (b.state == BuildingState.CREATED.value) {
+            b.state = BuildingState.IN_USE.value
+        }
+        if (b.state != BuildingState.IN_USE.value || b.houseSize == 0) {
+            if (b.state == BuildingState.UNDO.value || b.state == BuildingState.DELETED_BY_PLAYER.value) {
+                if (b.type == BuildingType.TOWER || b.type == BuildingType.GATEHOUSE) {
+                    wallRecalc = 1
+                    roadRecalc = 1
+                } else if (b.type == BuildingType.RESERVOIR) {
+                    aqueductRecalc = 1
+                } else if (b.type == BuildingType.GRANARY) {
+                    roadRecalc = 1
+                }
+                mapBuildingTilesRemove(i, b.x, b.y)
+                landRecalc = 1
+                buildingDelete(b)
+            } else if (b.state == BuildingState.RUBBLE.value) {
+                if (b.houseSize != 0) {
+                    cityPopulationRemoveHomeRemoved(b.housePopulation)
+                }
+                buildingDelete(b)
+            } else if (b.state == BuildingState.DELETED_BY_GAME.value) {
+                buildingDelete(b)
+            }
+        }
+    }
+    if (wallRecalc != 0) {
+        mapTilesUpdateAllWalls()
+    }
+    if (aqueductRecalc != 0) {
+        mapTilesUpdateAllAqueducts(0)
+    }
+    if (landRecalc != 0) {
+        mapRoutingUpdateLand()
+    }
+    if (roadRecalc != 0) {
+        mapTilesUpdateAllRoads()
+    }
+}
+
+/**
+ * Обновляет привлекательность всех зданий (`building_update_desirability`).
+ *
+ * Точный перенос: обход слотов с 1; только здания в состоянии `IN_USE`;
+ * привлекательность = `map_desirability_get_max` + 10 за примыкание к воде
+ * + бонус за высоту карты (elevation-ветвление с default +18).
+ */
+fun buildingUpdateDesirability() {
+    for (i in 1 until MAX_BUILDINGS) {
+        val b = BuildingList.items[i]
+        if (b.state != BuildingState.IN_USE.value) {
+            continue
+        }
+        b.desirability = mapDesirabilityGetMax(b.x, b.y, b.size)
+        if (b.isAdjacentToWater != 0) {
+            b.desirability += 10
+        }
+        when (mapElevationAt(b.gridOffset)) {
+            0 -> {}
+            1 -> b.desirability += 10
+            2 -> b.desirability += 12
+            3 -> b.desirability += 14
+            4 -> b.desirability += 16
+            else -> b.desirability += 18
+        }
+    }
+}
+
+/**
+ * Проверка, является ли тип здания домом (`building_is_house`).
+ *
+ * Точный перенос: `type >= BUILDING_HOUSE_VACANT_LOT && type <= BUILDING_HOUSE_LUXURY_PALACE`
+ * (диапазон 10..29). House-константы диапазона в enum [BuildingType] не добавлены —
+ * сравнение по числовому `value` достаточно, как в C.
  *
  * @param type Тип здания
- * @return Количество активных зданий
+ * @return `true`, если тип попадает в диапазон домов
+ */
+fun buildingIsHouse(type: BuildingType): Boolean =
+    type.value in 10..29
+
+/**
+ * Проверка, является ли тип здания фортом (`building_is_fort`).
+ *
+ * Точный перенос: `type == BUILDING_FORT_LEGIONARIES || type == BUILDING_FORT_JAVELIN
+ * || type == BUILDING_FORT_MOUNTED`.
+ *
+ * @param type Тип здания
+ * @return `true`, если тип — один из фортов
+ */
+fun buildingIsFort(type: BuildingType): Boolean =
+    type == BuildingType.FORT_LEGIONARIES || type == BuildingType.FORT_JAVELIN || type == BuildingType.FORT_MOUNTED
+
+/**
+ * Возвращает максимальный занятый слот (`building_get_highest_id`).
+ *
+ * Точный перенос: `extra.highest_id_in_use`.
+ *
+ * @return Максимальный занятый слот
+ */
+fun buildingGetHighestId(): Int = BuildingExtraState.highestIdInUse
+
+/**
+ * Пересчитывает максимальный занятый слот (`building_update_highest_id`).
+ *
+ * Точный перенос: обход слотов с 1; `highest_id_in_use` — последний слот
+ * не в состоянии `UNUSED`; `highest_id_ever` — максимум из текущего и
+ * прежнего значения.
+ */
+fun buildingUpdateHighestId() {
+    BuildingExtraState.highestIdInUse = 0
+    for (i in 1 until MAX_BUILDINGS) {
+        if (BuildingList.items[i].state != BuildingState.UNUSED.value) {
+            BuildingExtraState.highestIdInUse = i
+        }
+    }
+    if (BuildingExtraState.highestIdInUse > BuildingExtraState.highestIdEver) {
+        BuildingExtraState.highestIdEver = BuildingExtraState.highestIdInUse
+    }
+}
+
+/**
+ * Добавляет повреждённый дом в totals (`building_totals_add_corrupted_house`).
+ *
+ * Точный перенос: `extra.incorrect_houses++`; при `unfixable != 0` также
+ * `extra.unfixable_houses++`.
+ *
+ * @param unfixable Дом нечиним (`true`/`false` в C, `Int` по конвенции)
+ */
+fun buildingTotalsAddCorruptedHouse(unfixable: Int) {
+    BuildingExtraState.incorrectHouses++
+    if (unfixable != 0) {
+        BuildingExtraState.unfixableHouses++
+    }
+}
+
+/**
+ * Обнуляет все здания и счётчики (`building_clear_all`).
+ *
+ * Точный перенос: обнуление слотов от 0 (включая нулевой) с присвоением
+ * `id = i`; остальные обходы модуля — от 1.
+ */
+fun buildingClearAll() {
+    for (i in 0 until MAX_BUILDINGS) {
+        resetBuilding(BuildingList.items[i])
+        BuildingList.items[i].id = i
+    }
+    BuildingExtraState.highestIdInUse = 0
+    BuildingExtraState.highestIdEver = 0
+    BuildingExtraState.createdSequence = 0
+    BuildingExtraState.incorrectHouses = 0
+    BuildingExtraState.unfixableHouses = 0
+}
+
+/**
+ * Сохраняет состояние зданий в буфер (`building_save_state`).
+ *
+ * Точный перенос: сериализация всех слотов от 0, затем счётчики; `skip(4)`
+ * сразу после `highest_id_ever` (итого 8 байт на поле).
+ *
+ * @param buf Буфер зданий
+ * @param highestId Буфер `highest_id_in_use`
+ * @param highestIdEver Буфер `highest_id_ever`
+ * @param sequence Буфер `created_sequence`
+ * @param corruptHouses Буфер повреждённых домов
+ */
+fun buildingSaveState(
+    buf: Buffer,
+    highestId: Buffer,
+    highestIdEver: Buffer,
+    sequence: Buffer,
+    corruptHouses: Buffer,
+) {
+    for (i in 0 until MAX_BUILDINGS) {
+        buildingStateSaveToBuffer(buf, BuildingList.items[i])
+    }
+    highestId.writeI32(BuildingExtraState.highestIdInUse)
+    highestIdEver.writeI32(BuildingExtraState.highestIdEver)
+    highestIdEver.skip(4)
+    sequence.writeI32(BuildingExtraState.createdSequence)
+    corruptHouses.writeI32(BuildingExtraState.incorrectHouses)
+    corruptHouses.writeI32(BuildingExtraState.unfixableHouses)
+}
+
+/**
+ * Загружает состояние зданий из буфера (`building_load_state`).
+ *
+ * Точный перенос: зеркало [buildingSaveState]; после загрузки каждого слота
+ * присваивается `id = i`.
+ *
+ * @param buf Буфер зданий
+ * @param highestId Буфер `highest_id_in_use`
+ * @param highestIdEver Буфер `highest_id_ever`
+ * @param sequence Буфер `created_sequence`
+ * @param corruptHouses Буфер повреждённых домов
+ */
+fun buildingLoadState(
+    buf: Buffer,
+    highestId: Buffer,
+    highestIdEver: Buffer,
+    sequence: Buffer,
+    corruptHouses: Buffer,
+) {
+    for (i in 0 until MAX_BUILDINGS) {
+        buildingStateLoadFromBuffer(buf, BuildingList.items[i])
+        BuildingList.items[i].id = i
+    }
+    BuildingExtraState.highestIdInUse = highestId.readI32()
+    BuildingExtraState.highestIdEver = highestIdEver.readI32()
+    highestIdEver.skip(4)
+    BuildingExtraState.createdSequence = sequence.readI32()
+    BuildingExtraState.incorrectHouses = corruptHouses.readI32()
+    BuildingExtraState.unfixableHouses = corruptHouses.readI32()
+}
+
+/**
+ * Возвращает количество активных зданий данного типа
+ * (`building_count_active`) — **заглушка**.
+ *
+ * Точный перенос: `building/count.c` считает активные здания данного типа.
+ *
+ * Заглушка: реализация `building/count.c` ещё не перенесена.
+ *
+ * @param type Тип здания
+ * @return Количество активных зданий (пока 0)
  */
 fun buildingCountActive(type: BuildingType): Int = 0
 
 /**
- * Возвращает количество рабочих для здания по модели.
+ * Возвращает количество рабочих для здания по модели
+ * (`building_model_get_laborers`) — **заглушка**.
  *
- * Точный перенос `model_get_building(type)->laborers` из `building/model.h`.
+ * Точный перенос: `building/model.c` возвращает `model_get_building(type)->laborers`.
+ *
+ * Заглушка: реализация `building/model.c` ещё не перенесена.
  *
  * @param type Тип здания
- * @return Количество рабочих
+ * @return Количество рабочих (пока 0)
  */
 fun buildingModelGetLaborers(type: BuildingType): Int = 0
