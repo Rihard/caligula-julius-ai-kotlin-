@@ -47,6 +47,15 @@ enum class BuildingType(val value: Int) {
     /** BUILDING_GLADIATOR_SCHOOL = 34 */
     GLADIATOR_SCHOOL(34),
 
+    /** BUILDING_SHIPYARD = 74 */
+    SHIPYARD(74),
+
+    /** BUILDING_WHARF = 76 */
+    WHARF(76),
+
+    /** BUILDING_NATIVE_CROPS = 93 */
+    NATIVE_CROPS(93),
+
     /** BUILDING_RESERVOIR = 90 */
     RESERVOIR(90),
 
@@ -97,3 +106,16 @@ enum class BuildingType(val value: Int) {
         fun fromValue(value: Int): BuildingType? = entries.find { it.value == value }
     }
 }
+
+/**
+ * Проверка, является ли тип здания домом (`building_is_house`).
+ *
+ * Точный перенос: `type >= BUILDING_HOUSE_VACANT_LOT && type <= BUILDING_HOUSE_LUXURY_PALACE`
+ * (диапазон 10..29). House-константы диапазона в enum [BuildingType] не добавлены —
+ * сравнение по числовому `value` достаточно, как в C.
+ *
+ * @param type Тип здания
+ * @return `true`, если тип попадает в диапазон домов
+ */
+fun buildingIsHouse(type: BuildingType): Boolean =
+    type.value in 10..29

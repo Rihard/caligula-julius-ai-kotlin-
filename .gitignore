@@ -40,3 +40,6 @@ local.properties
 /android/julius.keystore
 /android/play-publisher.json
 /android/julius/src/main/play
+
+# ai
+.agents/tasks

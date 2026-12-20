@@ -7,7 +7,7 @@ package com.bsl90.exp.julius.building
  * `buildingAnimationOffset`; остальные проверки (farm и др.) будут
  * добавлены при переносе модуля industry.
  */
-object BuildingIndustry {
+object Industry {
 
     /**
      * int building_is_workshop(building_type type)
