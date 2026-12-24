@@ -20,3 +20,19 @@ package com.bsl90.exp.julius.building
 fun buildingStorageDelete(storageId: Int) {
     // Заглушка: building/storage.c очищает ячейку хранилища.
 }
+
+/**
+ * Создаёт хранилище (`building_storage_create`) — **заглушка**.
+ *
+ * Точный перенос: `building/storage.c` создаёт хранилище для здания и
+ * возвращает его идентификатор (`int building_storage_create(void)` из
+ * `building/storage.h:38`; вызывается из
+ * [com.bsl90.exp.julius.building.addWarehouse] и
+ * [com.bsl90.exp.julius.building.addToMap] в ветке `BUILDING_GRANARY`).
+ *
+ * Заглушка: реализация `building/storage.c` ещё не перенесена. Последствие:
+ * `storageId = 0` у зернохранилища и склада до переноса `building/storage.c`.
+ *
+ * @return Идентификатор хранилища (пока 0)
+ */
+fun buildingStorageCreate(): Int = 0

@@ -84,3 +84,29 @@ enum class LegionRecruitType(val value: Int) {
     /** LEGION_RECRUIT_LEGIONARY = 3 */
     LEGIONARY(3),
 }
+
+/**
+ * Максимальное количество легионов в форте (`MAX_LEGIONS` из
+ * `figure/formation.h`) — **заглушка**.
+ *
+ * В C это `#define MAX_LEGIONS 6`. Реальная реализация — `figure/formation.c`
+ * (ещё не перенесён).
+ */
+const val MAX_LEGIONS = 6
+
+/**
+ * Возвращает число легионов в кэше (`formation_get_num_legions_cached`) — **заглушка**.
+ *
+ * Точный перенос: `figure/formation.c` возвращает число легионов, закэшированное
+ * при последнем обновлении (`int formation_get_num_legions_cached(void)` из
+ * `figure/formation.h:154`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionPlaceBuilding] в ветке
+ * `BUILDING_FORT` для проверки лимита [MAX_LEGIONS]).
+ *
+ * Заглушка: реализация `figure/formation.c` ещё не перенесена. Последствие:
+ * проверка `MAX_LEGIONS` всегда проходит (кэш пуст, 0 легионов) до переноса
+ * `figure/formation.c`.
+ *
+ * @return Число легионов в кэше (пока 0)
+ */
+fun formationGetNumLegionsCached(): Int = 0

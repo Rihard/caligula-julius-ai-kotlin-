@@ -23,3 +23,249 @@ package com.bsl90.exp.julius.map
  * @return 1, если участок граничит с водой (пока 0)
  */
 fun mapTerrainIsAdjacentToWater(x: Int, y: Int, size: Int): Int = 0
+
+/**
+ * Бит рельефа «вода» (`TERRAIN_WATER` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 4.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_WATER = 4
+
+/**
+ * Бит рельефа «здание» (`TERRAIN_BUILDING` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 8.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_BUILDING = 8
+
+/**
+ * Бит рельефа «сад» (`TERRAIN_GARDEN` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x20.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_GARDEN = 0x20
+
+/**
+ * Бит рельефа «дорога» (`TERRAIN_ROAD` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x40.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_ROAD = 0x40
+
+/**
+ * Бит рельефа «акведук» (`TERRAIN_AQUEDUCT` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x100.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_AQUEDUCT = 0x100
+
+/**
+ * Бит рельефа «стена» (`TERRAIN_WALL` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x4000.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_WALL = 0x4000
+
+/**
+ * Биты рельефа клетки (`map_terrain_get`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` возвращает битовую маску рельефа клетки
+ * (вода, здание, дорога, сад, акведук, стена и комбинации — см. enum в
+ * `map/terrain.h`).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; возвращается 0 —
+ * «у неочищенной сетки нет выставленных битов рельефа». Последствие: все
+ * проверки рельефа в `building/clone.c`
+ * ([buildingCloneTypeFromGridOffset]) дают false → `BUILDING_NONE`.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @return Биты рельефа клетки (пока всегда 0)
+ */
+fun mapTerrainGet(gridOffset: Int): Int = 0
+
+/**
+ * Бит рельефа «ворота» (`TERRAIN_GATEHOUSE` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x8000.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_GATEHOUSE = 0x8000
+
+/**
+ * Маска «весь рельеф» (`TERRAIN_ALL` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0xffff.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_ALL = 0xffff
+
+/**
+ * Удаляет рельеф с радиусом (`map_terrain_remove_with_radius`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` удаляет биты рельефа [terrain] в области
+ * `(x, y)` размером [size] с радиусом [radius] (`void
+ * map_terrain_remove_with_radius(int x, int y, int size, int radius, int
+ * terrain)` из `map/terrain.h:45`; вызывается из
+ * [com.bsl90.exp.julius.building.addToMap] в ветке башни).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена. Последствие:
+ * рельеф под башней не обновляется до переноса `map/terrain.c`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ * @param radius Радиус удаления
+ * @param terrain Биты рельефа
+ */
+fun mapTerrainRemoveWithRadius(x: Int, y: Int, size: Int, radius: Int, terrain: Int) {
+    // Заглушка: map/terrain.c удаляет рельеф с радиусом.
+}
+
+/**
+ * Добавляет дороги воротни (`map_terrain_add_gatehouse_roads`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` добавляет дороги вокруг воротни в точке
+ * `(x, y)` с ориентацией [orientation] (`void
+ * map_terrain_add_gatehouse_roads(int x, int y, int orientation)` из
+ * `map/terrain.h:78`; вызывается из
+ * [com.bsl90.exp.julius.building.addToMap] в ветке `BUILDING_GATEHOUSE`).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена. Последствие:
+ * дороги ворот не обновляются до переноса `map/terrain.c`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param orientation Ориентация воротни
+ */
+fun mapTerrainAddGatehouseRoads(x: Int, y: Int, orientation: Int) {
+    // Заглушка: map/terrain.c добавляет дороги воротни.
+}
+
+/**
+ * Добавляет дороги триумфальной арки (`map_terrain_add_triumphal_arch_roads`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` добавляет дороги вокруг триумфальной
+ * арки в точке `(x, y)` с ориентацией [orientation] (`void
+ * map_terrain_add_triumphal_arch_roads(int x, int y, int orientation)` из
+ * `map/terrain.h:79`; вызывается из
+ * [com.bsl90.exp.julius.building.addToMap] в ветке `BUILDING_TRIUMPHAL_ARCH`).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена. Последствие:
+ * дороги арки не обновляются до переноса `map/terrain.c`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param orientation Ориентация арки
+ */
+fun mapTerrainAddTriumphalArchRoads(x: Int, y: Int, orientation: Int) {
+    // Заглушка: map/terrain.c добавляет дороги триумфальной арки.
+}
+
+/**
+ * Бит рельефа «камень» (`TERRAIN_ROCK` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 2
+ * (`map/terrain.h:8`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_ROCK = 2
+
+/**
+ * Бит рельефа «высота» (`TERRAIN_ELEVATION` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x200
+ * (`map/terrain.h:16`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_ELEVATION = 0x200
+
+/**
+ * Маска «неочищенная земля» (`TERRAIN_NOT_CLEAR` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum комбинированных масок рельефа; значение 0xd77f
+ * (`map/terrain.h:25`) — все биты рельефа, препятствующие очистке земли.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_NOT_CLEAR = 0xd77f
+
+/**
+ * Маска «очищаемая земля» (`TERRAIN_CLEARABLE` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum комбинированных масок рельефа; значение 0xd17f
+ * (`map/terrain.h:26`) — биты рельефа, снимаемые при очистке земли.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_CLEARABLE = 0xd17f
+
+/**
+ * Проверяет биты рельефа клетки (`map_terrain_is`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` возвращает
+ * `map_grid_is_valid_offset(grid_offset) && terrain_grid.items[grid_offset] &
+ * terrain` — побитовая проверка [terrain] в маске рельефа клетки с валидацией
+ * смещения (`map/terrain.c:10–13`).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; всегда возвращается
+ * 0 — «биты рельефа не выставлены» (пустая земля). Последствие: все проверки
+ * рельефа в `clearLandConfirmed` (`building/ConstructionClear.kt`) молча
+ * пропускаются — как в C-случае пустой карты.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @param terrain Биты рельефа для проверки
+ * @return 1, если все биты [terrain] выставлены (пока всегда 0)
+ */
+fun mapTerrainIs(gridOffset: Int, terrain: Int): Int = 0
+
+/**
+ * Снимает биты рельефа с клетки (`map_terrain_remove`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` выполняет
+ * `terrain_grid.items[grid_offset] &= ~terrain` — сброс бит [terrain] в маске
+ * рельефа клетки (`map/terrain.c:30–33`).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена. Последствие:
+ * рельеф не снимается при очистке земли (акведуки, uncleared-рельеф) до
+ * переноса `map/terrain.c`.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @param terrain Биты рельефа для снятия
+ */
+fun mapTerrainRemove(gridOffset: Int, terrain: Int) {
+    // Заглушка: map/terrain.c снимает биты рельефа с клетки.
+}
+
+/**
+ * Бит рельефа «дерево» (`TERRAIN_TREE` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 1
+ * (`map/terrain.h:7`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_TREE = 1
+
+/**
+ * Бит рельефа «куст» (`TERRAIN_SHRUB` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x10
+ * (`map/terrain.h:11`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_SHRUB = 0x10
+
+/**
+ * Бит рельефа «доступная рампа» (`TERRAIN_ACCESS_RAMP` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x400
+ * (`map/terrain.h:17`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_ACCESS_RAMP = 0x400
+
+/**
+ * Бит рельефа «обломки» (`TERRAIN_RUBBLE` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x1000
+ * (`map/terrain.h:19`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_RUBBLE = 0x1000

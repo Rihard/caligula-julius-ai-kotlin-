@@ -1,11 +1,73 @@
 package com.bsl90.exp.julius.map
 
 /**
- * Сетка карты — порт `map/grid.h`.
+ * Сетка карты — порт `map/grid.h` (+ `map/grid.c`).
  *
- * ЗАГЛУШКА: реализованы только функции, используемые портируемым кодом;
- * полный набор будет добавлен по мере переноса модулей.
+ * Нормализация области ([mapGridStartEndToArea]) перенесена реально из
+ * `map/grid.c` (чистая min/max-арифметика без внешних зависимостей);
+ * смещения направления ([mapGridDirectionDelta]) — тоже чистая арифметика
+ * по `static const`-таблице, перенесена реально из `map/grid.c`;
+ * остальной модуль — **заглушка**: реализованы только функции, используемые
+ * портируемым кодом, полный набор будет добавлен по мере переноса модулей.
  */
+
+/**
+ * Размер стороны сетки карты (`GRID_SIZE` из `map/grid.h:9`) — **заглушка**.
+ *
+ * В C это член анонимного enum; значение 162. Реальная реализация —
+ * `map/grid.c` (ещё не перенесён).
+ */
+const val GRID_SIZE = 162
+
+/**
+ * Результат нормализации области (`map_grid_start_end_to_area`) — 4 выходных
+ * параметра C-функции (`int *x_min, *y_min, *x_max, *y_max`) как data class.
+ *
+ * @property xMin Граница X области (включительно)
+ * @property yMin Граница Y области (включительно)
+ * @property xMax Граница X области (включительно)
+ * @property yMax Граница Y области (включительно)
+ */
+data class GridAreaResult(val xMin: Int, val yMin: Int, val xMax: Int, val yMax: Int)
+
+/**
+ * Нормализует координаты начала и конца в область (`map_grid_start_end_to_area`).
+ *
+ * Точный перенос min/max-части `map/grid.c:150–165`: если начало меньше конца —
+ * порядок сохраняется, иначе границы меняются местами. 4 выходных параметра C
+ * (`x_min`, `y_min`, `x_max`, `y_max`) → [GridAreaResult].
+ *
+ * Расхождение: C в конце вызывает `map_grid_bound_area` (обрезка по
+ * `map_data.width`/`map_data.height`); `map_data` ещё не перенесён, поэтому
+ * обрезка не выполняется — записано здесь как единственное расхождение.
+ *
+ * @param xStart Координата X начала
+ * @param yStart Координата Y начала
+ * @param xEnd Координата X конца
+ * @param yEnd Координата Y конца
+ * @return Нормализованная область
+ */
+fun mapGridStartEndToArea(xStart: Int, yStart: Int, xEnd: Int, yEnd: Int): GridAreaResult {
+    var xMin: Int
+    var xMax: Int
+    if (xStart < xEnd) {
+        xMin = xStart
+        xMax = xEnd
+    } else {
+        xMin = xEnd
+        xMax = xStart
+    }
+    var yMin: Int
+    var yMax: Int
+    if (yStart < yEnd) {
+        yMin = yStart
+        yMax = yEnd
+    } else {
+        yMin = yEnd
+        yMax = yStart
+    }
+    return GridAreaResult(xMin, yMin, xMax, yMax)
+}
 
 /**
  * Возвращает смещение клетки по координатам.
@@ -17,6 +79,68 @@ package com.bsl90.exp.julius.map
  * @return Смещение клетки
  */
 fun mapGridOffset(x: Int, y: Int): Int = 0
+
+/**
+ * Координата X по смещению сетки (`map_grid_offset_to_x`) — **заглушка**.
+ *
+ * Точный перенос: `map/grid.c:57–60` возвращает
+ * `(grid_offset - map_data.start_offset) % GRID_SIZE`.
+ *
+ * Заглушка: зависит от `map_data.start_offset` (глобалл `map/data.h`,
+ * инициализируется `map_grid_init`; модуль `map/data.c` не перенесён).
+ * Возврат 0 согласован с заглушкой [mapGridOffset] («весь мир нулевых
+ * смещений»). Путь вызова при заглушках недостижим:
+ * `placeRoutedBuilding` (`building/ConstructionRouted.kt`) вызывает её
+ * только при `newDist > 0`, а [mapRoutingDistance] → 0.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @return Координата X (пока 0)
+ */
+fun mapGridOffsetToX(gridOffset: Int): Int = 0
+
+/**
+ * Координата Y по смещению сетки (`map_grid_offset_to_y`) — **заглушка**.
+ *
+ * Точный перенос: `map/grid.c:62–65` возвращает
+ * `(grid_offset - map_data.start_offset) / GRID_SIZE`.
+ *
+ * Заглушка: зависит от `map_data.start_offset` (глобалл `map/data.h`,
+ * инициализируется `map_grid_init`; модуль `map/data.c` не перенесён).
+ * Возврат 0 согласован с заглушкой [mapGridOffset] («весь мир нулевых
+ * смещений»). Путь вызова при заглушках недостижим:
+ * `placeRoutedBuilding` (`building/ConstructionRouted.kt`) вызывает её
+ * только при `newDist > 0`, а [mapRoutingDistance] → 0.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @return Координата Y (пока 0)
+ */
+fun mapGridOffsetToY(gridOffset: Int): Int = 0
+
+/**
+ * Смещения сетки по 8 направлениям (`DIRECTION_DELTA` из `map/grid.c:11–13`).
+ *
+ * C-таблица в форме `OFFSET(x, y) = x + GRID_SIZE·y`:
+ * `{-OFFSET(0,1), OFFSET(1,-1), 1, OFFSET(1,1), OFFSET(0,1), OFFSET(-1,1),
+ * -1, -OFFSET(1,1)}` → `[-162, -161, 1, 163, 162, 161, -1, -163]`.
+ */
+private val DIRECTION_DELTA = intArrayOf(-162, -161, 1, 163, 162, 161, -1, -163)
+
+/**
+ * Смещение сетки по направлению (`map_grid_direction_delta`).
+ *
+ * Точный перенос `map/grid.c:83–90`: для `direction` в диапазоне 0..7
+ * возвращает смещение из таблицы [DIRECTION_DELTA], иначе 0.
+ *
+ * @param direction Направление (индекс 0..7)
+ * @return Смещение сетки по направлению (0 при `direction` вне 0..7)
+ */
+fun mapGridDirectionDelta(direction: Int): Int {
+    if (direction >= 0 && direction < 8) {
+        return DIRECTION_DELTA[direction]
+    } else {
+        return 0
+    }
+}
 
 /**
  * Проверяет доступ по дороге.

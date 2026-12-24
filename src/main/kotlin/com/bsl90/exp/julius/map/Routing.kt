@@ -1,0 +1,76 @@
+package com.bsl90.exp.julius.map
+
+/**
+ * Маршрутизация — первый файл C-модуля `map/routing.c` (+ `map/routing.h`).
+ *
+ * Один C-модуль — один Kotlin-файл; не путать с [mapRoutingUpdateLand] /
+ * [mapRoutingUpdateWalls] из `map/RoutingTerrain.kt` — отдельный C-модуль
+ * `map/routing_terrain.c`. Файл-заглушка: перенесены enum
+ * [RoutedBuildingType] и функции, используемые портируемым кодом
+ * (`building/construction_routed.c`); полный набор будет добавлен по мере
+ * переноса модуля.
+ */
+
+/**
+ * Тип размещаемого по маршруту здания — порт enum `routed_building_type`
+ * из `map/routing.h:6–11`.
+ *
+ * Значения разреженные (3 пропущен) — перенесены все 4 члена C-перечисления.
+ * `fromValue` не добавлен: сериализации/парсинга из буфера у модуля нет
+ * (в отличие от `BuildingType`).
+ */
+enum class RoutedBuildingType(val value: Int) {
+    /** ROUTED_BUILDING_ROAD = 0 — дорога */
+    ROAD(0),
+
+    /** ROUTED_BUILDING_WALL = 1 — стена */
+    WALL(1),
+
+    /** ROUTED_BUILDING_AQUEDUCT = 2 — акведук */
+    AQUEDUCT(2),
+
+    /** ROUTED_BUILDING_AQUEDUCT_WITHOUT_GRAPHIC = 4 — акведук без графики (предпросмотр) */
+    AQUEDUCT_WITHOUT_GRAPHIC(4),
+}
+
+/**
+ * Маршрутное расстояние клетки (`map_routing_distance`) — **заглушка**.
+ *
+ * Точный перенос: `map/routing.c:499–502` возвращает
+ * `routing_distance.items[grid_offset]` — расстояние маршрутизации клетки.
+ *
+ * Заглушка: реализация `map/routing.c` ещё не перенесена; всегда
+ * возвращается 0 — «расстояния не рассчитаны» (`routing_distance.items` в
+ * нетронутом состоянии zeroes). Последствие: главный гейт модуля —
+ * `placeRoutedBuilding` (`building/ConstructionRouted.kt`) падает на первой
+ * итерации (`distance <= 0`), все размещения возвращают 0 элементов.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @return Маршрутное расстояние клетки (пока 0)
+ */
+fun mapRoutingDistance(gridOffset: Int): Int = 0
+
+/**
+ * Рассчитывает расстояния маршрутизации для здания
+ * (`map_routing_calculate_distances_for_building`) — **заглушка**.
+ *
+ * Точный перенос: `map/routing.c:320–342` для стен запускает `route_queue`
+ * с `callback_calc_distance_build_wall` и возвращает 1; иначе очищает
+ * расстояния, проверяет возможность размещения начальной дороги/акведука
+ * (`map_can_place_initial_road_or_aqueduct`) и акведук на дороге, запускает
+ * `route_queue` с road/aqueduct-колбэком и возвращает 1; 0 — при невозможности
+ * размещения.
+ *
+ * Заглушка: реализация `map/routing.c` ещё не перенесена; всегда
+ * возвращается 1 — в нетронутом состоянии C возвращает 1
+ * (`terrain_land_citizen` zeroes = `CITIZEN_0_ROAD` → ветка `else` → 1 в
+ * `map_can_place_initial_road_or_aqueduct`; `map_terrain_is` → 0). Фактический
+ * стоп размещения — гейт расстояний в `placeRoutedBuilding`
+ * ([mapRoutingDistance] → 0).
+ *
+ * @param type Тип размещаемого здания
+ * @param x Координата X клетки начала
+ * @param y Координата Y клетки начала
+ * @return 1, если расчёт запущен (пока всегда 1)
+ */
+fun mapRoutingCalculateDistancesForBuilding(type: RoutedBuildingType, x: Int, y: Int): Int = 1

@@ -127,6 +127,27 @@ data class Building(
      */
     var subtypeHouseLevel: Int = 0,
 
+    /**
+     * short subtype.fort_figure_type — тип фигуры форта (union-алиас `subtype`).
+     *
+     * В C это поле того же union `subtype`, что и [subtypeHouseLevel]
+     * («тот же union»): читается в ветке `BUILDING_FORT` функции
+     * [getCloneTypeFromBuilding] (`building/clone.c`). Отдельное поле
+     * вместо holder-класса — см. KDoc файла.
+     */
+    var subtypeFortFigureType: Int = 0,
+
+    /**
+     * short subtype.orientation — ориентация здания (union-алиас `subtype`).
+     *
+     * В C это поле того же union `subtype`, что и [subtypeHouseLevel] и
+     * [subtypeFortFigureType]: используется в `building/construction_building.c`
+     * для дока (`subtype.orientation = orientation_absolute`) и для дока/
+     * причала (`subtype.orientation = orientation_relative`). Отдельное поле
+     * вместо holder-класса — см. KDoc файла.
+     */
+    var subtypeOrientation: Int = 0,
+
     /** unsigned char road_network_id — идентификатор сети дорог. */
     var roadNetworkId: Int = 0,
 
