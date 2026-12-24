@@ -58,3 +58,56 @@ fun mapBridgeCountFigures(gridOffset: Int): Int = 0
 fun mapBridgeRemove(gridOffset: Int, markDeleted: Int) {
     // Заглушка: map/bridge.c удаляет мост целиком.
 }
+
+/**
+ * Длина текущего моста (`map_bridge_building_length`) — **заглушка**.
+ *
+ * Точный перенос: `map/bridge.c` возвращает длину моста, добавляемого в
+ * режиме предпросмотра (`int map_bridge_building_length(void)` из
+ * `map/bridge.h:4`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionUpdate] для ветки
+ * мостов).
+ *
+ * Заглушка: реализация `map/bridge.c` ещё не перенесена; всегда возвращается
+ * 0 — «мост не строится». Последствие: `length > 1` ложно — стоимость моста
+ * не умножается на длину.
+ *
+ * @return Длина текущего моста (пока 0)
+ */
+fun mapBridgeBuildingLength(): Int = 0
+
+/**
+ * Добавляет мост (`map_bridge_add`) — **заглушка**.
+ *
+ * Точный перенос: `map/bridge.c` добавляет мост от клетки `(x, y)` и
+ * возвращает его длину (`int map_bridge_add(int x, int y, int is_ship_bridge)`
+ * из `map/bridge.h:18`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionPlace] для веток
+ * `BUILDING_LOW_BRIDGE`/`BUILDING_SHIP_BRIDGE`).
+ *
+ * Заглушка: реализация `map/bridge.c` ещё не перенесена; всегда возвращается
+ * 0 — «длина <= 1». Последствие: `WARNING_SHORE_NEEDED` и выход — как в C
+ * без воды под мостом (размещение моста всегда завершается предупреждением).
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param isShipBridge Мост над корабельным фарватером (1) или обычный (0)
+ * @return Длина моста (пока 0)
+ */
+fun mapBridgeAdd(x: Int, y: Int, isShipBridge: Int): Int = 0
+
+/**
+ * Сбрасывает длину строящегося моста (`map_bridge_reset_building_length`) — **заглушка**.
+ *
+ * Точный перенос: `map/bridge.c` сбрасывает длину моста, добавляемого в
+ * режиме предпросмотра (`void map_bridge_reset_building_length(void)` из
+ * `map/bridge.h:6`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionPlace] при враге рядом
+ * с мостом).
+ *
+ * Заглушка: реализация `map/bridge.c` ещё не перенесена. Последствие: длина
+ * моста не сбрасывается при отмене размещения.
+ */
+fun mapBridgeResetBuildingLength() {
+    // Заглушка: map/bridge.c сбрасывает длину строящегося моста.
+}

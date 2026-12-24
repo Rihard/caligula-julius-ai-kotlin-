@@ -7,6 +7,8 @@ package com.bsl90.exp.julius.map
  * `map/grid.c` (чистая min/max-арифметика без внешних зависимостей);
  * смещения направления ([mapGridDirectionDelta]) — тоже чистая арифметика
  * по `static const`-таблице, перенесена реально из `map/grid.c`;
+ * дельта смещений ([mapGridDelta]) — чистая арифметика, перенесена реально
+ * из `map/grid.c`;
  * остальной модуль — **заглушка**: реализованы только функции, используемые
  * портируемым кодом, полный набор будет добавлен по мере переноса модулей.
  */
@@ -115,6 +117,18 @@ fun mapGridOffsetToX(gridOffset: Int): Int = 0
  * @return Координата Y (пока 0)
  */
 fun mapGridOffsetToY(gridOffset: Int): Int = 0
+
+/**
+ * Дельта смещения сетки по координатам (`map_grid_delta`).
+ *
+ * Точный перенос чистой арифметики `map/grid.c:67–70`:
+ * `y * GRID_SIZE + x`.
+ *
+ * @param x Смещение X
+ * @param y Смещение Y
+ * @return Дельта смещения сетки
+ */
+fun mapGridDelta(x: Int, y: Int): Int = y * GRID_SIZE + x
 
 /**
  * Смещения сетки по 8 направлениям (`DIRECTION_DELTA` из `map/grid.c:11–13`).

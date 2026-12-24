@@ -110,3 +110,23 @@ const val MAX_LEGIONS = 6
  * @return Число легионов в кэше (пока 0)
  */
 fun formationGetNumLegionsCached(): Int = 0
+
+/**
+ * Сдвигает стада с клетки размещения (`formation_move_herds_away`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `figure/formation.c` сдвигает стада (формации пастухов) с
+ * клетки `(x, y)`, освобождая место под новое здание (`void
+ * formation_move_herds_away(int x, int y)` из `figure/formation.h:174`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingConstructionPlace]
+ * после размещения здания).
+ *
+ * Заглушка: реализация `figure/formation.c` ещё не перенесена. Последствие:
+ * стада не сдвигаются с клетки размещения до переноса `figure/formation.c`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ */
+fun formationMoveHerdsAway(x: Int, y: Int) {
+    // Заглушка: figure/formation.c сдвигает стада с клетки размещения.
+}

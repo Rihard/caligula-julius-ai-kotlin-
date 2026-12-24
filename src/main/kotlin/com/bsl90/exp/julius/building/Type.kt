@@ -68,6 +68,12 @@ enum class BuildingType(val value: Int) {
     /** BUILDING_BARRACKS = 95 */
     BARRACKS(95),
 
+    /** BUILDING_MENU_SMALL_TEMPLES = 96 — пункт меню «малые храмы» */
+    MENU_SMALL_TEMPLES(96),
+
+    /** BUILDING_MENU_LARGE_TEMPLES = 97 — пункт меню «большие храмы» */
+    MENU_LARGE_TEMPLES(97),
+
     /** BUILDING_MARBLE_QUARRY = 106 */
     MARBLE_QUARRY(106),
 
@@ -145,6 +151,9 @@ enum class BuildingType(val value: Int) {
 
     /** BUILDING_AQUEDUCT = 8 */
     AQUEDUCT(8),
+
+    /** BUILDING_CLEAR_LAND = 9 */
+    CLEAR_LAND(9),
 
     /** BUILDING_HOUSE_VACANT_LOT = 10 */
     HOUSE_VACANT_LOT(10),

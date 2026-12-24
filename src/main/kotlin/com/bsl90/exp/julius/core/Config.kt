@@ -17,6 +17,13 @@ package com.bsl90.exp.julius.core
 const val CONFIG_UI_VISUAL_FEEDBACK_ON_DELETE = 10
 
 /**
+ * Ключ настройки «показывать размер строительства»
+ * (`CONFIG_UI_SHOW_CONSTRUCTION_SIZE`) — позиция в enum `config_key`
+ * (`original/src/core/config.h:6–25`): 14-й элемент, значение 13.
+ */
+const val CONFIG_UI_SHOW_CONSTRUCTION_SIZE = 13
+
+/**
  * Возвращает целочисленное значение настройки (`config_get`) — **заглушка**.
  *
  * Точный перенос: `core/config.c` возвращает значение integer-настройки по

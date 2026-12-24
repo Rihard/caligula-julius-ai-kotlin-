@@ -23,3 +23,22 @@ package com.bsl90.exp.julius.map
  * @return Идентификатор здания в клетке (пока всегда 0 — «нет здания»)
  */
 fun mapBuildingAt(gridOffset: Int): Int = 0
+
+/**
+ * Проверяет, есть ли резервуар в клетке (`map_building_is_reservoir`) — **заглушка**.
+ *
+ * Точный перенос: `map/building.c` возвращает 1, если в клетке `(x, y)` стоит
+ * резервуар (`int map_building_is_reservoir(int x, int y)` из
+ * `map/building.h:38`; вызывается из
+ * [com.bsl90.exp.julius.building.placeReservoirAndAqueducts] для определения
+ * состояния концов резервуара).
+ *
+ * Заглушка: реализация `map/building.c` ещё не перенесена; всегда
+ * возвращается 0 — «резервуара нет». Последствие: концы резервуара получают
+ * `PLACE_RESERVOIR_YES` (если 3 клетки свободны) или `PLACE_RESERVOIR_BLOCKED`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @return 1, если резервуар есть (пока всегда 0)
+ */
+fun mapBuildingIsReservoir(x: Int, y: Int): Int = 0

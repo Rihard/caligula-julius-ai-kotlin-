@@ -111,3 +111,49 @@ fun mapBuildingTilesMarkDeleting(gridOffset: Int) {
  * @return 1 (пока всегда 1)
  */
 fun mapBuildingTilesAddAqueduct(x: Int, y: Int): Int = 1
+
+/**
+ * Помечает тайлы как «строящееся» (`map_building_tiles_mark_construction`) — **заглушка**.
+ *
+ * Точный перенос: `map/building_tiles.c` помечает тайлы области `(x, y)`
+ * размером [size] с рельефом [terrain] как строящиеся (при [absoluteXY] != 0
+ * координаты абсолютные, иначе относительные) и возвращает 1, если хотя бы
+ * один тайл помечен (`int map_building_tiles_mark_construction(int x, int y,
+ * int size, int terrain, int absolute_xy)` из `map/building_tiles.h:16`;
+ * вызывается из [com.bsl90.exp.julius.building.markConstruction]).
+ *
+ * Заглушка: реализация `map/building_tiles.c` ещё не перенесена; всегда
+ * возвращается 0 — «тайлы не отмечены». Последствие: флаг
+ * `drawAsConstructing` не включается — предпросмотр «строящегося» не
+ * отрисовывается.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ * @param terrain Биты рельефа для проверки
+ * @param absoluteXY Координаты абсолютные (1) или относительные (0)
+ * @return 1, если тайлы помечены (пока всегда 0)
+ */
+fun mapBuildingTilesMarkConstruction(x: Int, y: Int, size: Int, terrain: Int, absoluteXY: Int): Int = 0
+
+/**
+ * Проверяет, свободны ли тайлы (`map_building_tiles_are_clear`) — **заглушка**.
+ *
+ * Точный перенос: `map/building_tiles.c` проверяет, свободны ли тайлы области
+ * `(x, y)` размером [size] (без запрещённого рельефа [terrain]) (`int
+ * map_building_tiles_are_clear(int x, int y, int size, int terrain)` из
+ * `map/building_tiles.h:18`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionUpdate] для фортов и
+ * ипподрома).
+ *
+ * Заглушка: реализация `map/building_tiles.c` ещё не перенесена; всегда
+ * возвращается 1 — «клетки свободны» (значение нетронутой карты).
+ * Последствие: проверки фортов/ипподрома проходят.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ * @param terrain Запрещённые биты рельефа
+ * @return 1, если тайлы свободны (пока всегда 1)
+ */
+fun mapBuildingTilesAreClear(x: Int, y: Int, size: Int, terrain: Int): Int = 1

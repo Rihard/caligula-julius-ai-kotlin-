@@ -1,6 +1,7 @@
 package com.bsl90.exp.julius.game
 
 import com.bsl90.exp.julius.building.Building
+import com.bsl90.exp.julius.building.BuildingType
 
 /**
  * Отмена действий (undo) — порт `game/undo.c` (+ `game/undo.h`).
@@ -85,4 +86,43 @@ fun gameUndoRestoreMap(includeProperties: Int) {
  */
 fun gameUndoDisable() {
     // Заглушка: game/undo.c отключает историю отмены.
+}
+
+/**
+ * Начинает запись отмены строительства (`game_undo_start_build`) — **заглушка**.
+ *
+ * Точный перенос: `game/undo.c` начинает запись отмены: сохраняет тип
+ * строительства и состояние карты для последующей отмены (`int
+ * game_undo_start_build(building_type type)` из `game/undo.h:18`; вызывается
+ * из [com.bsl90.exp.julius.building.buildingConstructionStart] — при
+ * результате 1 устанавливается `inProgress`).
+ *
+ * Заглушка: реализация `game/undo.c` ещё не перенесена; всегда возвращается
+ * 1 — «undo-запись создана» (осознанный выбор: при 0 модуль размещения был
+ * бы полностью инертен — даже заглушечное поведение теряло бы смысл).
+ * Последствие: запись отмены строительства создаётся, строительство
+ * стартует.
+ *
+ * @param type Тип строительства
+ * @return 1, если запись отмены начата (пока всегда 1)
+ */
+fun gameUndoStartBuild(type: BuildingType): Int = 1
+
+/**
+ * Финализирует запись отмены строительства (`game_undo_finish_build`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `game/undo.c` финализирует запись отмены: сохраняет
+ * стоимость строительства и состояние карты после размещения (`void
+ * game_undo_finish_build(int cost)` из `game/undo.h:20`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionPlace] после успешного
+ * размещения — кроме `BUILDING_TRIUMPHAL_ARCH`).
+ *
+ * Заглушка: реализация `game/undo.c` ещё не перенесена. Последствие: запись
+ * отмены не финализируется — стоимость размещения не запоминается.
+ *
+ * @param cost Стоимость строительства
+ */
+fun gameUndoFinishBuild(cost: Int) {
+    // Заглушка: game/undo.c финализирует запись отмены строительства.
 }

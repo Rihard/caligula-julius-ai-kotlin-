@@ -24,3 +24,22 @@ package com.bsl90.exp.julius.map
 fun mapAqueductRemove(gridOffset: Int) {
     // Заглушка: map/aqueduct.c очищает элемент акведука и корректирует соседей.
 }
+
+/**
+ * Устанавливает элемент акведука в клетке (`map_aqueduct_set`) — **заглушка**.
+ *
+ * Точный перенос: `map/aqueduct.c` выставляет флаг акведука в клетке
+ * (`aqueduct.items[grid_offset] = value`) (`void map_aqueduct_set(int
+ * grid_offset, int value)` из `map/aqueduct.h:8`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionPlace] при размещении
+ * резервуаров).
+ *
+ * Заглушка: реализация `map/aqueduct.c` ещё не перенесена. Последствие:
+ * флаг акведука не выставляется на клетке резервуара.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @param value Значение элемента акведука
+ */
+fun mapAqueductSet(gridOffset: Int, value: Int) {
+    // Заглушка: map/aqueduct.c выставляет флаг акведука в клетке.
+}

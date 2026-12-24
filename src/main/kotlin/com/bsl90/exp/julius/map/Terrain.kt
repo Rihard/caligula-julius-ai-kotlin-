@@ -25,6 +25,27 @@ package com.bsl90.exp.julius.map
 fun mapTerrainIsAdjacentToWater(x: Int, y: Int, size: Int): Int = 0
 
 /**
+ * Проверяет примыкание клетки к стене (`map_terrain_is_adjacent_to_wall`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` проверяет, примыкает ли участок размером
+ * [size] клеток в точке `(x, y)` к стене (`int
+ * map_terrain_is_adjacent_to_wall(int x, int y, int size)` из
+ * `map/terrain.h:70`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionWarningCheckWall] для
+ * башни).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; возвращается 0 —
+ * «стена не примыкает». Последствие: в `checkWall` башня всегда получает
+ * `WARNING_SENTRIES_NEED_WALL`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер здания в клетках
+ * @return 1, если участок примыкает к стене (пока 0)
+ */
+fun mapTerrainIsAdjacentToWall(x: Int, y: Int, size: Int): Int = 0
+
+/**
  * Бит рельефа «вода» (`TERRAIN_WATER` из `map/terrain.h`) — **заглушка**.
  *
  * В C это член анонимного enum битовых флагов рельефа; значение 4.
@@ -55,6 +76,15 @@ const val TERRAIN_GARDEN = 0x20
  * Реальная реализация — `map/terrain.c` (ещё не перенесён).
  */
 const val TERRAIN_ROAD = 0x40
+
+/**
+ * Бит рельефа «радиус резервуара» (`TERRAIN_RESERVOIR_RANGE` из
+ * `map/terrain.h:14`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x80.
+ * Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_RESERVOIR_RANGE = 0x80
 
 /**
  * Бит рельефа «акведук» (`TERRAIN_AQUEDUCT` из `map/terrain.h`) — **заглушка**.
@@ -261,6 +291,106 @@ const val TERRAIN_SHRUB = 0x10
  * (`map/terrain.h:17`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
  */
 const val TERRAIN_ACCESS_RAMP = 0x400
+
+/**
+ * Бит рельефа «луг» (`TERRAIN_MEADOW` из `map/terrain.h`) — **заглушка**.
+ *
+ * В C это член анонимного enum битовых флагов рельефа; значение 0x800
+ * (`map/terrain.h:18`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
+ */
+const val TERRAIN_MEADOW = 0x800
+
+/**
+ * Добавляет биты рельефа клетке (`map_terrain_add`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` выполняет
+ * `terrain_grid.items[grid_offset] |= terrain` — добавляет биты [terrain] в
+ * маску рельефа клетки (`void map_terrain_add(int grid_offset, int terrain)`
+ * из `map/terrain.h:39`; вызывается из
+ * [com.bsl90.exp.julius.building.placeGarden] для рельефа сада).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена. Последствие:
+ * рельеф сада не добавляется на клетки до переноса `map/terrain.c`.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @param terrain Биты рельефа для добавления
+ */
+fun mapTerrainAdd(gridOffset: Int, terrain: Int) {
+    // Заглушка: map/terrain.c добавляет биты рельефа клетке.
+}
+
+/**
+ * Проверяет наличие плитки заданного рельефа в радиусе
+ * (`map_terrain_exists_tile_in_radius_with_type`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` ищет плитку с битами рельефа [terrain] в
+ * области `(x, y)` размером [size] с радиусом [radius] (`int
+ * map_terrain_exists_tile_in_radius_with_type(int x, int y, int size, int
+ * radius, int terrain)` из `map/terrain.h:59`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionCanPlaceOnTerrain] для
+ * требуемого рельефа и из [com.bsl90.exp.julius.building.placeHouses] для
+ * проверки дороги рядом с домом).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; всегда возвращается
+ * 0 — «плитка не найдена». Последствие: `canPlaceOnTerrain` возвращает 0 с
+ * предупреждением (луг/камень/дерево/вода не найдены); дома — флаг
+ * `needsRoadWarning` (дорога в радиусе 1 не найдена).
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ * @param radius Радиус поиска
+ * @param terrain Биты рельефа для поиска
+ * @return 1, если плитка найдена (пока всегда 0)
+ */
+fun mapTerrainExistsTileInRadiusWithType(x: Int, y: Int, size: Int, radius: Int, terrain: Int): Int = 0
+
+/**
+ * Проверяет наличие плитки заданного рельефа в области
+ * (`map_terrain_exists_tile_in_area_with_type`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` ищет плитку с битами рельефа [terrain] в
+ * области `(x, y)` размером [size] (`int
+ * map_terrain_exists_tile_in_area_with_type(int x, int y, int size, int
+ * terrain)` из `map/terrain.h:57`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionPlace] для проверки
+ * воды вокруг резервуара).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; всегда возвращается
+ * 0 — «плитка не найдена». Последствие: воды в области 5×5 нет — резервуар
+ * получает предупреждение (`buildingConstructionWarningCheckReservoir`).
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ * @param terrain Биты рельефа для поиска
+ * @return 1, если плитка найдена (пока всегда 0)
+ */
+fun mapTerrainExistsTileInAreaWithType(x: Int, y: Int, size: Int, terrain: Int): Int = 0
+
+/**
+ * Проверяет, все ли плитки в радиусе имеют данный рельеф
+ * (`map_terrain_all_tiles_in_radius_are`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c` проверяет, что все плитки в области
+ * `(x, y)` размером [size] с радиусом [radius] содержат биты рельефа
+ * [terrain] (`int map_terrain_all_tiles_in_radius_are(int x, int y, int
+ * size, int radius, int terrain)` из `map/terrain.h:64`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionCanPlaceOnTerrain] для
+ * требуемой стены башни).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; всегда возвращается
+ * 0 — «не все плитки — стена». Последствие: башня получает
+ * `WARNING_WALL_NEEDED`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ * @param radius Радиус проверки
+ * @param terrain Биты рельефа для проверки
+ * @return 1, если все плитки имеют [terrain] (пока всегда 0)
+ */
+fun mapTerrainAllTilesInRadiusAre(x: Int, y: Int, size: Int, radius: Int, terrain: Int): Int = 0
 
 /**
  * Бит рельефа «обломки» (`TERRAIN_RUBBLE` из `map/terrain.h`) — **заглушка**.

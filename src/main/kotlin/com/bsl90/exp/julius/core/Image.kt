@@ -62,6 +62,9 @@ const val GROUP_BUILDING_MARKET = 22
 /** GROUP_BUILDING_WELL = 23 — группа изображений колодца. */
 const val GROUP_BUILDING_WELL = 23
 
+/** GROUP_BUILDING_RESERVOIR = 25 — группа изображений резервуара. */
+const val GROUP_BUILDING_RESERVOIR = 25
+
 /** GROUP_BUILDING_HOUSE_TENT = 26 — группа изображений дома-палатки (small/large tent). */
 const val GROUP_BUILDING_HOUSE_TENT = 26
 
@@ -91,6 +94,9 @@ const val GROUP_BUILDING_HOUSE_PALACE_1 = 34
 
 /** GROUP_BUILDING_HOUSE_PALACE_2 = 35 — группа изображений дворца 2 (large/luxury palace). */
 const val GROUP_BUILDING_HOUSE_PALACE_2 = 35
+
+/** GROUP_BUILDING_HOUSE_VACANT_LOT = 36 — группа изображений пустого участка под дом. */
+const val GROUP_BUILDING_HOUSE_VACANT_LOT = 36
 
 /** GROUP_BUILDING_MARBLE_QUARRY = 38 — группа изображений мраморного карьера. */
 const val GROUP_BUILDING_MARBLE_QUARRY = 38

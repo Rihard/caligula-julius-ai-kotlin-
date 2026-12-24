@@ -18,6 +18,62 @@ package com.bsl90.exp.julius.city
 fun cityResourceIsStockpiled(resource: Int): Boolean = false
 
 /**
+ * Количество единиц ресурса в городе (`city_resource_count`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c` возвращает количество единиц ресурса
+ * [resource] в городе (`int city_resource_count(resource_type resource)` из
+ * `city/resource.h:12`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionWarningCheckAll] для
+ * проверки оружия казарм и сырья мастерских).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; возвращается 0 —
+ * «ресурс не накоплен» (как в нетронутом городе). Последствие: предупреждения
+ * о ресурсах (`WARNING_WEAPONS_NEEDED`, ресурсные предупреждения мастерских)
+ * срабатывают на любом размещении.
+ *
+ * @param resource Тип ресурса (значение enum [ResourceType])
+ * @return Количество единиц ресурса (пока 0)
+ */
+fun cityResourceCount(resource: Int): Int = 0
+
+/**
+ * Статус торговли ресурсом (`city_resource_trade_status`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c` возвращает статус торговли ресурсом
+ * [resource] — enum `resource_trade_status` из `city/constants.h`
+ * (`resource_trade_status city_resource_trade_status(resource_type resource)`
+ * из `city/resource.h:31`; вызывается из ресурсных проверок мастерских
+ * [com.bsl90.exp.julius.building.buildingConstructionWarningCheckAll]).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; возвращается 0 —
+ * `TRADE_STATUS_NONE` («торговли нет»). Последствие: при заглушке
+ * [com.bsl90.exp.julius.empire.empireCanImportResource] → 0 ветка до сравнения
+ * статуса не доходит (`WARNING_OPEN_TRADE_TO_IMPORT` вместо
+ * `WARNING_TRADE_IMPORT_RESOURCE`).
+ *
+ * @param resource Тип ресурса (значение enum [ResourceType])
+ * @return Статус торговли ресурса (пока 0 — `TRADE_STATUS_NONE`)
+ */
+fun cityResourceTradeStatus(resource: Int): Int = 0
+
+/**
+ * Процент продовольствия, производимого в городе
+ * (`city_resource_food_percentage_produced`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c` возвращает процент продовольствия,
+ * производимого в городе (`int city_resource_food_percentage_produced(void)`
+ * из `city/resource.h:24`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionWarningCheckFoodStocks]).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; возвращается 0 —
+ * «ничего не производится». Последствие: ветка `<= 95` в `checkFoodStocks`
+ * прошла бы, но она недостижима из-за [cityPopulation] → 0.
+ *
+ * @return Процент производимого продовольствия (пока 0)
+ */
+fun cityResourceFoodPercentageProduced(): Int = 0
+
+/**
  * Тип ресурса — порт enum `resource_type` из `game/resource.h`.
  *
  * ЗАГЛУШКА: перечислены только константы, используемые портируемым кодом;

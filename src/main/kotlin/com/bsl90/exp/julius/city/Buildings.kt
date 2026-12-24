@@ -230,3 +230,22 @@ fun cityBuildingsBuildTriumphalArch() {
 fun cityBuildingsAddDock() {
     // Заглушка: city/buildings.c добавляет док в городские здания.
 }
+
+/**
+ * Проверяет наличие распределительного центра (`city_buildings_has_distribution_center`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c` возвращает 1, если в городе есть
+ * распределительный центр (`int city_buildings_has_distribution_center(void)`
+ * из `city/buildings.h:15`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingConstructionUpdate] в ветке
+ * `BUILDING_DISTRIBUTION_CENTER` для проверки уникальности).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; всегда
+ * возвращается 0 — «центра нет» (значение нетронутого города). Последствие:
+ * распределительный центр размечается как строящийся даже при уже
+ * существующем.
+ *
+ * @return 1, если распределительный центр есть (пока всегда 0)
+ */
+fun cityBuildingsHasDistributionCenter(): Int = 0

@@ -74,3 +74,25 @@ fun mapRoutingDistance(gridOffset: Int): Int = 0
  * @return 1, если расчёт запущен (пока всегда 1)
  */
 fun mapRoutingCalculateDistancesForBuilding(type: RoutedBuildingType, x: Int, y: Int): Int = 1
+
+/**
+ * Блокирует клетку в маршрутизации (`map_routing_block`) — **заглушка**.
+ *
+ * Точный перенос: `map/routing.c` блокирует клетку `(x, y)` размером [size]
+ * в маршрутизации на время предпросмотра размещения (`void
+ * map_routing_block(int x, int y, int size)` из `map/routing.h:31`;
+ * вызывается из
+ * [com.bsl90.exp.julius.building.placeReservoirAndAqueducts] для концов
+ * резервуара).
+ *
+ * Заглушка: реализация `map/routing.c` ещё не перенесена. Последствие:
+ * блокировка не выставляется — маршрутизация не обходит концы резервуара
+ * на время предпросмотра.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ */
+fun mapRoutingBlock(x: Int, y: Int, size: Int) {
+    // Заглушка: map/routing.c блокирует клетку в маршрутизации.
+}
