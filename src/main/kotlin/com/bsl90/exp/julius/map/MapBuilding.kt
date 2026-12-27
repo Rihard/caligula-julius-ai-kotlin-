@@ -42,3 +42,22 @@ fun mapBuildingAt(gridOffset: Int): Int = 0
  * @return 1, если резервуар есть (пока всегда 0)
  */
 fun mapBuildingIsReservoir(x: Int, y: Int): Int = 0
+
+/**
+ * Увеличивает счётчик урона клетки на 1 (`map_building_damage_increase`) — **заглушка**.
+ *
+ * Точный перенос: `map/building.c:25` — `return ++damage_grid.items[grid_offset]`:
+ * увеличивает счётчик урона клетки и возвращает новое значение
+ * (`int map_building_damage_increase(int grid_offset)` из `map/building.h:21`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingDestroyIncreaseEnemyDamage]).
+ *
+ * Заглушка: реализация `map/building.c` ещё не перенесена; всегда возвращается
+ * 0 — счётчик не накапливается. Последствие:
+ * [com.bsl90.exp.julius.building.buildingDestroyIncreaseEnemyDamage] никогда не
+ * превысит порог (`0 > maxDamage` ложно при `maxDamage >= 0`) — урон врагом не
+ * разрушит здание до переноса `map/building.c`.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @return Новое значение урона (пока всегда 0)
+ */
+fun mapBuildingDamageIncrease(gridOffset: Int): Int = 0

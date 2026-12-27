@@ -41,3 +41,25 @@ fun formationLegionDeleteForFort(fort: Building) {
  * @return Идентификатор формации легиона (пока 0)
  */
 fun formationLegionCreateForFort(fort: Building): Int = 0
+
+/**
+ * Обновляет статус рекрута легиона форта
+ * (`formation_legion_update_recruit_status`) — **заглушка**.
+ *
+ * Точный перенос: `figure/formation_legion.c:57` сбрасывает
+ * `legion_recruit_type`, проверяет `is_at_fort`/`cursed_by_mars`/полноту
+ * формации и выбирает тип рекрута по `subtype.fort_figure_type`
+ * (`void formation_legion_update_recruit_status(building *fort)` из
+ * `figure/formation_legion.h:11`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingFigureGenerate] в ветке
+ * `BUILDING_FORT`).
+ *
+ * Заглушка: реализация `figure/formation_legion.c` ещё не перенесена; статус
+ * рекрута легиона не обновляется. Последствие: форт не обновляет тип рекрута
+ * до переноса `figure/formation_legion.c`.
+ *
+ * @param fort Здание форта
+ */
+fun formationLegionUpdateRecruitStatus(fort: Building) {
+    // Заглушка: figure/formation_legion.c обновляет статус рекрута легиона.
+}

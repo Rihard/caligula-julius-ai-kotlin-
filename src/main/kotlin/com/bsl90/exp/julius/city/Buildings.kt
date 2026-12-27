@@ -249,3 +249,163 @@ fun cityBuildingsAddDock() {
  * @return 1, если распределительный центр есть (пока всегда 0)
  */
 fun cityBuildingsHasDistributionCenter(): Int = 0
+
+/**
+ * Записывает идентификатор казармы города (`city_buildings_set_barracks`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:56` пишет [buildingId] в
+ * `city_data.building.barracks_building_id` (`void
+ * city_buildings_set_barracks(int building_id)` из `city/buildings.h:13`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingCountUpdate] в ветке
+ * `BUILDING_BARRACKS`).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; пустое тело.
+ * Последствие: id казармы города не записывается — потребитель
+ * [cityBuildingsGetBarracks] (тоже заглушка) вернёт 0 до переноса
+ * `city/buildings.c`.
+ *
+ * @param buildingId Идентификатор здания казарм
+ */
+fun cityBuildingsSetBarracks(buildingId: Int) {
+    // Заглушка: city/buildings.c пишет id казармы в city_data.building.barracks_building_id.
+}
+
+/**
+ * Сбрасывает счётчики работающих причалов и доков
+ * (`city_buildings_reset_dock_wharf_counters`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:137` обнуляет счётчик работающих причалов
+ * `working_wharfs`, счётчик запрошенных лодок верфей `shipyard_boats_requested`,
+ * массив id работающих доков `working_dock_ids` (8 ячеек) и счётчик работающих
+ * доков `working_docks` (`void
+ * city_buildings_reset_dock_wharf_counters(void)` из `city/buildings.h:33`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingCountUpdate] в начале
+ * пересчёта).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; пустое тело.
+ * Последствие: счётчики не обнуляются — но и не накапливаются, так как
+ * [cityBuildingsAddWorkingWharf] и [cityBuildingsAddWorkingDock] тоже
+ * заглушки (инертны все четыре счётчика `city_data.building`).
+ */
+fun cityBuildingsResetDockWharfCounters() {
+    // Заглушка: city/buildings.c обнуляет счётчики работающих причалов/доков и запрошенных лодок.
+}
+
+/**
+ * Учитывает работающий причал (`city_buildings_add_working_wharf`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:147` увеличивает счётчик работающих причалов
+ * `working_wharfs` и, если [needsFishingBoat] истинен, счётчик запрошенных лодок
+ * верфей `shipyard_boats_requested` (`void
+ * city_buildings_add_working_wharf(int needs_fishing_boat)` из
+ * `city/buildings.h:34`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingCountUpdate] в ветке `BUILDING_WHARF`).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; пустое тело.
+ * Последствие: счётчик работающих причалов не растёт до переноса
+ * `city/buildings.c`.
+ *
+ * @param needsFishingBoat 1, если у причала нет своей рыболовной лодки
+ *   (нужна лодка с верфи)
+ */
+fun cityBuildingsAddWorkingWharf(needsFishingBoat: Int) {
+    // Заглушка: city/buildings.c увеличивает счётчик работающих причалов,
+    // при флаге — счётчик запрошенных лодок верфей.
+}
+
+/**
+ * Учитывает работающий док (`city_buildings_add_working_dock`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:155` пишет [buildingId] в массив id
+ * работающих доков `working_dock_ids` (если счётчик `working_docks` < 10) и
+ * увеличивает счётчик работающих доков (`void
+ * city_buildings_add_working_dock(int building_id)` из `city/buildings.h:35`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingCountUpdate] в ветке
+ * `BUILDING_DOCK`).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; пустое тело.
+ * Последствие: счётчик работающих доков не растёт до переноса
+ * `city/buildings.c`.
+ *
+ * @param buildingId Идентификатор работающего дока
+ */
+fun cityBuildingsAddWorkingDock(buildingId: Int) {
+    // Заглушка: city/buildings.c пишет id работающего дока в массив (лимит 10)
+    // и увеличивает счётчик работающих доков.
+}
+
+/**
+ * Возвращает, есть ли в городе работающий док
+ * (`city_buildings_has_working_dock`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:173–176` возвращает
+ * `city_data.building.working_docks > 0` (`int
+ * city_buildings_has_working_dock(void)` из `city/buildings.h:38`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingDockGetFreeDestination]
+ * и [com.bsl90.exp.julius.building.buildingDockGetQueueDestination]).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; всегда
+ * возвращается 0 — работающих доков нет (счётчик `working_docks` не
+ * отслеживается: [cityBuildingsAddWorkingDock] — существующая заглушка с
+ * пустым телом). Последствие: подбор причала/очереди возвращает 0 сразу до
+ * переноса `city/buildings.c`.
+ *
+ * @return 1, если работающий док есть (пока всегда 0)
+ */
+fun cityBuildingsHasWorkingDock(): Int = 0
+
+/**
+ * Возвращает идентификатор работающего дока по индексу
+ * (`city_buildings_get_working_dock`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:178–181` возвращает
+ * `city_data.building.working_dock_ids[index]` (`int
+ * city_buildings_get_working_dock(int index)` из `city/buildings.h:39`;
+ * вызывается из [com.bsl90.exp.julius.building.buildingDockGetFreeDestination]
+ * и [com.bsl90.exp.julius.building.buildingDockGetQueueDestination]).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; всегда
+ * возвращается 0 — идентификатор работающего дока не найден (массив
+ * `working_dock_ids` не заполняется). Последствие: цикл подбора дока по
+ * индексам 0–9 пропускает все слоты.
+ *
+ * @param index Индекс работающего дока (0–9)
+ * @return Идентификатор работающего дока (пока всегда 0)
+ */
+fun cityBuildingsGetWorkingDock(index: Int): Int = 0
+
+/**
+ * Выставляет флаг работающего миссионерского поста
+ * (`city_buildings_set_mission_post_operational`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:200` выставляет
+ * `city_data.building.mission_post_operational = 1`
+ * (`void city_buildings_set_mission_post_operational(void)` из
+ * `city/buildings.h:45`; вызывается из
+ * [com.bsl90.exp.julius.building.spawnFigureMissionPost]).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; флаг не выставлен.
+ * Последствие: [cityBuildingsIsMissionPostOperational] всегда 0 — торговец
+ * туземцев не порождается.
+ */
+fun cityBuildingsSetMissionPostOperational() {
+    // Заглушка: city/buildings.c выставляет флаг работающего поста.
+}
+
+/**
+ * Проверяет, работает ли миссионерский пост
+ * (`city_buildings_is_mission_post_operational`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:195` возвращает
+ * `city_data.building.mission_post_operational > 0`
+ * (`int city_buildings_is_mission_post_operational(void)` из
+ * `city/buildings.h:44`; вызывается из
+ * [com.bsl90.exp.julius.building.spawnFigureNativeMeeting]).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; возвращается 0 —
+ * пост не работает. Последствие: торговец туземцев не порождается до переноса
+ * `city/buildings.c`.
+ *
+ * @return 1, если пост работает (пока 0)
+ */
+fun cityBuildingsIsMissionPostOperational(): Int = 0

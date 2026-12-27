@@ -116,6 +116,9 @@ enum class BuildingType(val value: Int) {
     /** BUILDING_GATEHOUSE = 58 */
     GATEHOUSE(58),
 
+    /** BUILDING_SENATE_1_UNUSED = 84 — «Senate 1» в model.txt */
+    SENATE_1_UNUSED(84),
+
     /** BUILDING_SENATE = 85 */
     SENATE(85),
 
@@ -332,6 +335,9 @@ enum class BuildingType(val value: Int) {
     /** BUILDING_FORUM = 86 */
     FORUM(86),
 
+    /** BUILDING_FORUM_2_UNUSED = 87 — «Forum 2» в model.txt */
+    FORUM_2_UNUSED(87),
+
     /** BUILDING_WELL = 92 */
     WELL(92),
 
@@ -349,3 +355,13 @@ enum class BuildingType(val value: Int) {
         fun fromValue(value: Int): BuildingType? = entries.find { it.value == value }
     }
 }
+
+/**
+ * Максимальное число типов зданий (`BUILDING_TYPE_MAX` из `building/type.h:129`).
+ *
+ * В C это последняя («helper») константа enum `building_type` — размер массива
+ * счётчиков зданий в `building/count.c`. Enum [BuildingType] неполный (часть
+ * значений добавляется по мере переноса модулей), поэтому размер фиксируется
+ * явной константой, а не `entries.size`.
+ */
+const val BUILDING_TYPE_MAX = 115

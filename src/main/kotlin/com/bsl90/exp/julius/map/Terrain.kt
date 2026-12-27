@@ -399,3 +399,72 @@ fun mapTerrainAllTilesInRadiusAre(x: Int, y: Int, size: Int, radius: Int, terrai
  * (`map/terrain.h:19`). Реальная реализация — `map/terrain.c` (ещё не перенесён).
  */
 const val TERRAIN_RUBBLE = 0x1000
+
+/**
+ * Проверяет примыкание участка к открытой воде
+ * (`map_terrain_is_adjacent_to_open_water`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c:235–245` проходит по соседним тайлам
+ * `map_grid_adjacent_offsets(size)` и возвращает 1, если у соседней клетки
+ * выставлен бит [TERRAIN_WATER] и её [mapRoutingDistance] > 0 (открытая вода
+ * с рассчитанным водным расстоянием); иначе 0 (`int
+ * map_terrain_is_adjacent_to_open_water(int x, int y, int size)` из
+ * `map/terrain.h:74`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingDockUpdateOpenWaterAccess] и
+ * [com.bsl90.exp.julius.building.buildingDockIsConnectedToOpenWater]).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; всегда
+ * возвращается 0 — «открытой воды рядом нет». Последствие: `hasWaterAccess`
+ * всех доков всегда 0, а размещение дока всегда блокируется предупреждением
+ * `WARNING_DOCK_OPEN_WATER_NEEDED` (ветка `BUILDING_DOCK` в
+ * [com.bsl90.exp.julius.building.buildingConstructionPlaceBuilding]).
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер здания в клетках
+ * @return 1, если участок примыкает к открытой воде (пока всегда 0)
+ */
+fun mapTerrainIsAdjacentToOpenWater(x: Int, y: Int, size: Int): Int = 0
+
+/**
+ * Результат поиска смежной дороги или открытой земли
+ * (`map_terrain_get_adjacent_road_or_clear_land`).
+ *
+ * В C функция возвращает `int` (удалось ли найти), а точку пишет через
+ * выходные параметры `int *x_tile`/`int *y_tile`; здесь все три выхода
+ * объединены в data class (прецедент
+ * [com.bsl90.exp.julius.map.WaterOrientationResult]).
+ *
+ * @property success Удалось ли найти (0 — нет, 1 — да)
+ * @property x Координата X найденной клетки
+ * @property y Координата Y найденной клетки
+ */
+data class MapTerrainAdjacentTileResult(
+    val success: Int,
+    val x: Int,
+    val y: Int,
+)
+
+/**
+ * Ищет смежную дорогу или открытую землю
+ * (`map_terrain_get_adjacent_road_or_clear_land`) — **заглушка**.
+ *
+ * Точный перенос: `map/terrain.c:247` проходит по `map_grid_adjacent_offsets(size)`,
+ * ищет `TERRAIN_ROAD` или не-`TERRAIN_NOT_CLEAR` и записывает точку
+ * (`int map_terrain_get_adjacent_road_or_clear_land(int x, int y, int size,
+ * int *x_tile, int *y_tile)` из `map/terrain.h:76`; вызывается из
+ * [com.bsl90.exp.julius.building.spawnFigureNativeHut] и
+ * [com.bsl90.exp.julius.building.spawnFigureNativeMeeting]).
+ *
+ * Заглушка: реализация `map/terrain.c` ещё не перенесена; возвращается
+ * [MapTerrainAdjacentTileResult]`(0, 0, 0)` — смежная клетка не найдена.
+ * Последствие: туземец/торговец туземцев не порождается до переноса
+ * `map/terrain.c`.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер здания в клетках
+ * @return Результат поиска (пока `MapTerrainAdjacentTileResult(0, 0, 0)`)
+ */
+fun mapTerrainGetAdjacentRoadOrClearLand(x: Int, y: Int, size: Int): MapTerrainAdjacentTileResult =
+    MapTerrainAdjacentTileResult(0, 0, 0)

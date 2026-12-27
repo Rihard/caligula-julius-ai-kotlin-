@@ -148,6 +148,18 @@ data class Building(
      */
     var subtypeOrientation: Int = 0,
 
+    /**
+     * short subtype.native_meeting_center_id — идентификатор центра собраний
+     * туземцев (union-алиас `subtype`).
+     *
+     * В C это поле того же union `subtype`, что и [subtypeHouseLevel],
+     * [subtypeFortFigureType] и [subtypeOrientation]: читается в
+     * `building/figure.c` ([com.bsl90.exp.julius.building.spawnFigureNativeHut])
+     * для проверки наличия центра собраний туземцев. Отдельное поле вместо
+     * holder-класса — см. KDoc файла.
+     */
+    var subtypeNativeMeetingCenterId: Int = 0,
+
     /** unsigned char road_network_id — идентификатор сети дорог. */
     var roadNetworkId: Int = 0,
 
@@ -578,6 +590,7 @@ private fun resetBuilding(b: Building) {
     b.gridOffset = 0
     b.type = BuildingType.THEATER
     b.subtypeHouseLevel = 0
+    b.subtypeNativeMeetingCenterId = 0
     b.roadNetworkId = 0
     b.createdSequence = 0
     b.housesCovered = 0
@@ -1057,19 +1070,6 @@ fun buildingLoadState(
     BuildingExtraState.incorrectHouses = corruptHouses.readI32()
     BuildingExtraState.unfixableHouses = corruptHouses.readI32()
 }
-
-/**
- * Возвращает количество активных зданий данного типа
- * (`building_count_active`) — **заглушка**.
- *
- * Точный перенос: `building/count.c` считает активные здания данного типа.
- *
- * Заглушка: реализация `building/count.c` ещё не перенесена.
- *
- * @param type Тип здания
- * @return Количество активных зданий (пока 0)
- */
-fun buildingCountActive(type: BuildingType): Int = 0
 
 /**
  * Возвращает количество рабочих для здания по модели

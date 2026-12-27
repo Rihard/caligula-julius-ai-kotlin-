@@ -90,3 +90,29 @@ fun mapWaterDetermineOrientationSize2(x: Int, y: Int, adjustXY: Int): WaterOrien
  */
 fun mapWaterDetermineOrientationSize3(x: Int, y: Int, adjustXY: Int): WaterOrientationResult =
     WaterOrientationResult(0, 0, 0)
+
+/**
+ * Ищет клетку для появления рыбацкого судна
+ * (`map_water_can_spawn_fishing_boat`) — **заглушка**.
+ *
+ * Точный перенос: `map/water.c:296` проходит по соседним тайлам
+ * (`map_grid_adjacent_offsets(size)`), ищет `TERRAIN_WATER` без `TERRAIN_BUILDING`
+ * с `num_surrounding_water_tiles >= 8` и записывает точку через
+ * `map_point_store_result`
+ * (`int map_water_can_spawn_fishing_boat(int x, int y, int size, map_point
+ * *tile)` из `map/water.h:21`; вызывается из
+ * [com.bsl90.exp.julius.building.spawnFigureShipyard]).
+ *
+ * Заглушка: реализация `map/water.c` ещё не перенесена; возвращается 0 — клетка
+ * не найдена. Последствие: рыбацкое судно верфи не порождается до переноса
+ * `map/water.c`. Параметр [tile] — C-указатель `map_point *`, мутабельный
+ * [MapPoint] (прецедент
+ * [com.bsl90.exp.julius.building.buildingDockGetFreeDestination]).
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер здания в клетках
+ * @param tile Клетка для появления судна (C-указатель `map_point *`; пока не пишется)
+ * @return 1, если клетка найдена (пока 0)
+ */
+fun mapWaterCanSpawnFishingBoat(x: Int, y: Int, size: Int, tile: MapPoint): Int = 0

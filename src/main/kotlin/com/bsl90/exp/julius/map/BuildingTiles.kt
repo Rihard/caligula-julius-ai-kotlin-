@@ -157,3 +157,28 @@ fun mapBuildingTilesMarkConstruction(x: Int, y: Int, size: Int, terrain: Int, ab
  * @return 1, если тайлы свободны (пока всегда 1)
  */
 fun mapBuildingTilesAreClear(x: Int, y: Int, size: Int, terrain: Int): Int = 1
+
+/**
+ * Перекрыывает тайлы здания руиной (`map_building_tiles_set_rubble`) — **заглушка**.
+ *
+ * Точный перенос: `map/building_tiles.c:213` проверяет `map_grid_is_inside(x, y, size)`,
+ * проходит по тайлам size×size (пропуская тайлы, не принадлежащие зданию), сохраняет
+ * тип руины через `map_set_rubble_building_type` (тип здания, а для стены без здания —
+ * `BUILDING_WALL`), сбрасывает constructing/multi-tile-size/aqueduct/building/damage/
+ * sprite и кладёт руинный рельеф (или воду) на тайл
+ * (`void map_building_tiles_set_rubble(int building_id, int x, int y, int size)` из
+ * `map/building_tiles.h:12`; вызывается из `buildingDestroyByCollapse`,
+ * `destroyLinkedParts`, `buildingDestroyFirstOfType` и `buildingDestroyByEnemy`).
+ *
+ * Заглушка: реализация `map/building_tiles.c` ещё не перенесена.
+ * Последствие: тайлы не перекрываются руиной — все вызовы инертны до переноса
+ * `map/building_tiles.c`.
+ *
+ * @param buildingId Идентификатор здания (0 — стена/здания нет)
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ * @param size Размер области в клетках
+ */
+fun mapBuildingTilesSetRubble(buildingId: Int, x: Int, y: Int, size: Int) {
+    // Заглушка: map/building_tiles.c перекрывает тайлы здания руиной.
+}

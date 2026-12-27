@@ -44,8 +44,37 @@ data class Figure(
     /** short destination_grid_offset — смещение клетки назначения. */
     var destinationGridOffset: Int = 0,
 
+    /** short destination_building_id — идентификатор здания назначения (`figure/figure.h:78`). */
+    var destinationBuildingId: Int = 0,
+
     /** unsigned char formation_at_rest — флаг покоя формации. */
     var formationAtRest: Int = 0,
+
+    /**
+     * unsigned char type — тип фигуры (`figure/figure.h:22`).
+     *
+     * В C это `unsigned char` со значением enum `figure_type`; в Kotlin —
+     * enum [FigureType] (типы сравнений `f->type != FIGURE_X` в
+     * `building/figure.c`).
+     */
+    var type: FigureType = FigureType.NONE,
+
+    /** unsigned char resource_id — идентификатор ресурса (`figure/figure.h:23`). */
+    var resourceId: Int = 0,
+
+    /** short wait_ticks — тики ожидания (`figure/figure.h:53`). */
+    var waitTicks: Int = 0,
+
+    /** unsigned char speed_multiplier — множитель скорости (`figure/figure.h:75`). */
+    var speedMultiplier: Int = 0,
+
+    /**
+     * unsigned char collecting_item_id — собираемый предмет (`figure/figure.h:100`).
+     *
+     * Для возчиков — НЕ id ресурса; для кладовщиков — id ресурса
+     * (комментарий C-оригинала).
+     */
+    var collectingItemId: Int = 0,
 )
 
 /**

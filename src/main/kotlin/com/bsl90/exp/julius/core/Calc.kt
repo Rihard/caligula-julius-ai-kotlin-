@@ -29,6 +29,48 @@ fun calcMaximumDistance(x1: Int, y1: Int, x2: Int, y2: Int): Int {
 }
 
 /**
+ * Вычисляет максимальное расстояние со штрафом за разницу расстояний
+ * до входа (`calc_distance_with_penalty`).
+ *
+ * Точный перенос `core/calc.c:38–52` — чистая арифметика: штраф
+ * `|dist_to_entry1 − dist_to_entry2|` (0 при `dist_to_entry1 == -1`) плюс
+ * [calcMaximumDistance] (`int calc_distance_with_penalty(int x1, int y1,
+ * int x2, int y2, int dist_to_entry1, int dist_to_entry2)` из
+ * `core/calc.h:39`).
+ *
+ * Последствие заглушки [calcMaximumDistance] (→ 0): расстояние = только
+ * штраф, расстояние по карте не считается; при равных штрафах побеждает
+ * первое найденное здание (строгое `dist < min_dist`).
+ *
+ * @param x1 Координата X первой точки
+ * @param y1 Координата Y первой точки
+ * @param x2 Координата X второй точки
+ * @param y2 Координата Y второй точки
+ * @param distToEntry1 Расстояние до входа первой точки (`-1` — нет входа, штраф 0)
+ * @param distToEntry2 Расстояние до входа второй точки
+ * @return Штраф + максимальное расстояние по карте (пока только штраф)
+ */
+fun calcDistanceWithPenalty(
+    x1: Int,
+    y1: Int,
+    x2: Int,
+    y2: Int,
+    distToEntry1: Int,
+    distToEntry2: Int,
+): Int {
+    var penalty: Int
+    if (distToEntry1 > distToEntry2) {
+        penalty = distToEntry1 - distToEntry2
+    } else {
+        penalty = distToEntry2 - distToEntry1
+    }
+    if (distToEntry1 == -1) {
+        penalty = 0
+    }
+    return penalty + calcMaximumDistance(x1, y1, x2, y2)
+}
+
+/**
  * Вычисляет общее направление от `(xFrom, yFrom)` к `(xTo, yTo)`
  * (`calc_general_direction`).
  *

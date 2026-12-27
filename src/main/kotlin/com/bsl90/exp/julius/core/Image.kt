@@ -167,6 +167,9 @@ const val GROUP_BUILDING_BARBER = 67
 /** GROUP_BUILDING_DOCTOR = 68 — группа изображений врача. */
 const val GROUP_BUILDING_DOCTOR = 68
 
+/** GROUP_BUILDING_BATHHOUSE_WATER = 69 (`core/image_group.h:73`) — группа изображений бани с водой. */
+const val GROUP_BUILDING_BATHHOUSE_WATER = 69
+
 /** GROUP_BUILDING_HOSPITAL = 70 — группа изображений госпиталя. */
 const val GROUP_BUILDING_HOSPITAL = 70
 
@@ -221,6 +224,12 @@ const val GROUP_BUILDING_GRANARY = 99
 /** GROUP_BUILDING_FARM_CROPS = 100 — группа изображений фермерских угодий (+5 на культуру). */
 const val GROUP_BUILDING_FARM_CROPS = 100
 
+/** GROUP_TERRAIN_RUBBLE_TENT = 119 — группа изображений руин палаток (разрушенный дом-палатка). */
+const val GROUP_TERRAIN_RUBBLE_TENT = 119
+
+/** GROUP_TERRAIN_RUBBLE_GENERAL = 120 — группа изображений обычных руин (+9 × вариант 0..3). */
+const val GROUP_TERRAIN_RUBBLE_GENERAL = 120
+
 /** GROUP_BUILDING_OIL_WORKSHOP = 122 — группа изображений маслобойни. */
 const val GROUP_BUILDING_OIL_WORKSHOP = 122
 
@@ -260,8 +269,20 @@ const val GROUP_BUILDING_MILITARY_ACADEMY = 201
 /** GROUP_BUILDING_TRIUMPHAL_ARCH = 205 — группа изображений триумфальной арки. */
 const val GROUP_BUILDING_TRIUMPHAL_ARCH = 205
 
+/** GROUP_BUILDING_MARKET_FANCY = 210 (`core/image_group.h:200`) — группа изображений изящного рынка. */
+const val GROUP_BUILDING_MARKET_FANCY = 210
+
+/** GROUP_BUILDING_BATHHOUSE_FANCY_WATER = 211 (`core/image_group.h:201`) — группа изображений изящной бани с водой. */
+const val GROUP_BUILDING_BATHHOUSE_FANCY_WATER = 211
+
+/** GROUP_BUILDING_BATHHOUSE_FANCY_NO_WATER = 212 (`core/image_group.h:202`) — группа изображений изящной бани без воды. */
+const val GROUP_BUILDING_BATHHOUSE_FANCY_NO_WATER = 212
+
 /** GROUP_BUILDING_HIPPODROME_1 = 213 — группа изображений ипподрома (часть 1). */
 const val GROUP_BUILDING_HIPPODROME_1 = 213
 
 /** GROUP_BUILDING_HIPPODROME_2 = 214 — группа изображений ипподрома (часть 2). */
 const val GROUP_BUILDING_HIPPODROME_2 = 214
+
+/** GROUP_BUILDING_SENATE_FANCY = 221 (`core/image_group.h:211`) — группа изображений изящного сената. */
+const val GROUP_BUILDING_SENATE_FANCY = 221

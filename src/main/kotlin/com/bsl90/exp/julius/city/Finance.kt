@@ -45,3 +45,22 @@ fun cityFinanceOutOfMoney(): Int = 0
 fun cityFinanceProcessConstruction(cost: Int) {
     // Заглушка: city/finance.c списывает стоимость строительства из казны.
 }
+
+/**
+ * Возвращает баланс казны города (`city_finance_treasury`) — **заглушка**.
+ *
+ * Точный перенос: `city/finance.c:12` возвращает `city_data.finance.treasury`
+ * (`int city_finance_treasury(void)` из `city/finance.h:4`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingGovernmentDistributeTreasury] для
+ * распределения казны между правительственными зданиями).
+ *
+ * Заглушка: реализация `city/finance.c` ещё не перенесена; всегда
+ * возвращается 0 — казна нетронута (static-структура, zero-init). Последствие:
+ * в `buildingGovernmentDistributeTreasury` условие `treasury > 0` ложно →
+ * `amountPerUnit = 0`, `remainder = 0` → `taxIncomeOrStorage` всех работающих
+ * правительственных зданий без домов обнуляется — то же поведение C при
+ * нетронутой казне.
+ *
+ * @return Баланс казны города (пока всегда 0)
+ */
+fun cityFinanceTreasury(): Int = 0

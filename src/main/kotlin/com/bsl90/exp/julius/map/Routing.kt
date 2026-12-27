@@ -96,3 +96,30 @@ fun mapRoutingCalculateDistancesForBuilding(type: RoutedBuildingType, x: Int, y:
 fun mapRoutingBlock(x: Int, y: Int, size: Int) {
     // Заглушка: map/routing.c блокирует клетку в маршрутизации.
 }
+
+/**
+ * Пересчитывает водные расстояния для лодок
+ * (`map_routing_calculate_distances_water_boat`) — **заглушка**.
+ *
+ * Точный перенос: `map/routing.c:201–209` вычисляет `map_grid_offset` точки
+ * `(x, y)`; если `terrain_water.items[grid_offset] == WATER_N1_BLOCKED` —
+ * `clear_distances()`, иначе `route_queue_boat(grid_offset,
+ * callback_calc_distance_water_boat)` от клетки (`void
+ * map_routing_calculate_distances_water_boat(int x, int y)` из
+ * `map/routing.h:14`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingDockUpdateOpenWaterAccess] и
+ * [com.bsl90.exp.julius.building.buildingDockIsConnectedToOpenWater] от точки
+ * входа реки).
+ *
+ * Заглушка: реализация `map/routing.c` ещё не перенесена; пустое тело.
+ * Последствие: водные расстояния для лодок не пересчитываются —
+ * [mapRoutingDistance] всегда 0, поэтому
+ * [mapTerrainIsAdjacentToOpenWater] не найдёт открытой воды.
+ *
+ * @param x Координата X клетки начала
+ * @param y Координата Y клетки начала
+ */
+fun mapRoutingCalculateDistancesWaterBoat(x: Int, y: Int) {
+    // Заглушка: map/routing.c пересчитывает водные расстояния для лодок
+    // (clear_distances или route_queue_boat от клетки).
+}

@@ -134,3 +134,45 @@ enum class ResourceType(val value: Int) {
     /** RESOURCE_TROOPS = 17 */
     TROOPS(17),
 }
+
+/**
+ * Добавляет произведённое продовольствие в зернохранилища города
+ * (`city_resource_add_produced_to_granary`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:146` увеличивает счётчик произведённого
+ * продовольствия города: `city_data.resource.food_produced_this_month +=
+ * amount;` (`void city_resource_add_produced_to_granary(int amount)` из
+ * `city/resource.h:45`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingGranaryAddResource] при
+ * `is_produced`).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; no-op.
+ * Последствие: счётчик произведённого продовольствия города не растёт —
+ * статистика города, на запасы зернохранилища не влияет.
+ *
+ * @param amount Количество единиц продовольствия
+ */
+fun cityResourceAddProducedToGranary(amount: Int) {
+    // Заглушка: city/resource.c увеличивает food_produced_this_month.
+}
+
+/**
+ * Убирает еду из счётчика зернохранилищ города
+ * (`city_resource_remove_from_granary`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:151` уменьшает счётчик еды в
+ * зернохранилищах города: `city_data.resource.granary_food_stored[food] -=
+ * amount;` (`void city_resource_remove_from_granary(resource_type food, int
+ * amount)` из `city/resource.h:46`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingGranaryRemoveResource]).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; no-op.
+ * Последствие: счётчик еды в зернохранилищах города не уменьшается —
+ * используется UI/торговлей, не `building/granary.c`.
+ *
+ * @param food Тип продукта (значение enum [ResourceType])
+ * @param amount Количество единиц еды
+ */
+fun cityResourceRemoveFromGranary(food: Int, amount: Int) {
+    // Заглушка: city/resource.c уменьшает granary_food_stored[food].
+}
