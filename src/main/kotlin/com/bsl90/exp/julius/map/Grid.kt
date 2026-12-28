@@ -33,6 +33,34 @@ const val GRID_SIZE = 162
 data class GridAreaResult(val xMin: Int, val yMin: Int, val xMax: Int, val yMax: Int)
 
 /**
+ * Область вокруг точки с учётом размера и радиуса (`map_grid_get_area`).
+ *
+ * Точный перенос чистой арифметики `map/grid.c:140–148`:
+ * `x_min = x − radius`, `y_min = y − radius`,
+ * `x_max = x + size + radius − 1`, `y_max = y + size + radius − 1`.
+ * 4 выходных параметра C (`x_min`, `y_min`, `x_max`, `y_max`) →
+ * [GridAreaResult].
+ *
+ * Расхождение: C в конце вызывает `map_grid_bound_area` (обрезка по
+ * `map_data.width`/`map_data.height`); `map_data` ещё не перенесён, поэтому
+ * обрезка не выполняется — то же расхождение, что зафиксировано в
+ * [mapGridStartEndToArea].
+ *
+ * @param x Координата X
+ * @param y Координата Y
+ * @param size Размер здания
+ * @param radius Радиус области
+ * @return Область вокруг точки
+ */
+fun mapGridGetArea(x: Int, y: Int, size: Int, radius: Int): GridAreaResult {
+    val xMin = x - radius
+    val yMin = y - radius
+    val xMax = x + size + radius - 1
+    val yMax = y + size + radius - 1
+    return GridAreaResult(xMin, yMin, xMax, yMax)
+}
+
+/**
  * Нормализует координаты начала и конца в область (`map_grid_start_end_to_area`).
  *
  * Точный перенос min/max-части `map/grid.c:150–165`: если начало меньше конца —
@@ -155,6 +183,32 @@ fun mapGridDirectionDelta(direction: Int): Int {
         return 0
     }
 }
+
+/**
+ * Размер карты (`map_grid_size`) — 2 выходных параметра C-функции
+ * (`int *width, *height`) как data class; прецедент — [GridAreaResult].
+ *
+ * @property width Ширина карты
+ * @property height Высота карты
+ */
+data class GridSizeResult(val width: Int, val height: Int)
+
+/**
+ * Размер карты в клетках (`map_grid_size`) — **заглушка**.
+ *
+ * Точный перенос: `map/grid.c:92–96` записывает `map_data.width` в `*width`
+ * и `map_data.height` в `*height`.
+ *
+ * Заглушка: читает `map_data.width/height` (глобалл `map/data.h`, модуль
+ * `map/data.c` не перенесён); возвращает `GridSizeResult(0, 0)` — то, что C
+ * вернул бы при нетронутых (нулевых) `map_data.width/height`. Последствие:
+ * обход карты в `buildingHouseCheckForCorruption`
+ * (`building/House.kt`) не выполняется — повреждённый дом сразу уходит в
+ * `RUBBLE`.
+ *
+ * @return Размер карты (пока 0×0)
+ */
+fun mapGridSize(): GridSizeResult = GridSizeResult(0, 0)
 
 /**
  * Проверяет доступ по дороге.

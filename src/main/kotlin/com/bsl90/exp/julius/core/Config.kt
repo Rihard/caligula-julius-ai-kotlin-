@@ -17,6 +17,13 @@ package com.bsl90.exp.julius.core
 const val CONFIG_UI_VISUAL_FEEDBACK_ON_DELETE = 10
 
 /**
+ * Ключ настройки «разрешить циклические храмы»
+ * (`CONFIG_UI_ALLOW_CYCLING_TEMPLES`) — позиция в enum `config_key`
+ * (`original/src/core/config.h:18`): 12-й элемент, значение 11.
+ */
+const val CONFIG_UI_ALLOW_CYCLING_TEMPLES = 11
+
+/**
  * Ключ настройки «показывать размер строительства»
  * (`CONFIG_UI_SHOW_CONSTRUCTION_SIZE`) — позиция в enum `config_key`
  * (`original/src/core/config.h:6–25`): 14-й элемент, значение 13.

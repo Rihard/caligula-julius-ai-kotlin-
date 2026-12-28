@@ -36,6 +36,37 @@ fun mapTilesUpdateAllAqueducts(includeConstruction: Int) {
 }
 
 /**
+ * Обновляет всю голую землю (`map_tiles_update_all_empty_land`) — **заглушка**.
+ *
+ * Точный перенос: `map/tiles.c` перерисовывает тайлы всей голой земли на карте
+ * (`void map_tiles_update_all_empty_land(void)` из `map/tiles.h:23`;
+ * вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] в цикле
+ * удаления стен/акведуков).
+ *
+ * Заглушка: реализация `map/tiles.c` ещё не перенесена; пустое тело.
+ * Последствие: голая земля не перерисовывается после удаления стен/акведуков.
+ */
+fun mapTilesUpdateAllEmptyLand() {
+    // Заглушка: map/tiles.c обновляет всю голую землю.
+}
+
+/**
+ * Обновляет весь луг (`map_tiles_update_all_meadow`) — **заглушка**.
+ *
+ * Точный перенос: `map/tiles.c` перерисовывает тайлы всего луга на карте
+ * (`void map_tiles_update_all_meadow(void)` из `map/tiles.h:26`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] в цикле
+ * удаления стен/акведуков).
+ *
+ * Заглушка: реализация `map/tiles.c` ещё не перенесена; пустое тело.
+ * Последствие: луг не перерисовывается после удаления стен/акведуков.
+ */
+fun mapTilesUpdateAllMeadow() {
+    // Заглушка: map/tiles.c обновляет весь луг.
+}
+
+/**
  * Обновляет все дороги (`map_tiles_update_all_roads`) — **заглушка**.
  *
  * Точный перенос: `map/tiles.c` пересчитывает все дороги на карте

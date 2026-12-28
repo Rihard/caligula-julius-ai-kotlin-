@@ -45,3 +45,25 @@ fun empireCanImportResource(resource: Int): Int = 0
  * @return 1, если производство возможно (пока 0)
  */
 fun empireCanProduceResource(resource: Int): Int = 0
+
+/**
+ * Может ли империя производить ресурс потенциально
+ * (`empire_can_produce_resource_potentially`) — **заглушка**.
+ *
+ * Точный перенос: `empire/city.c` проверяет, может ли империя производить
+ * ресурс [resource] с учётом потенциальных источников (постройки, торговые
+ * пути) (`int empire_can_produce_resource_potentially(int resource)` из
+ * `empire/city.h:36`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMenuUpdate] в правиле
+ * `disableFinished`).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; возвращается 0 —
+ * «производить нельзя» (соседняя [empireCanProduceResource] — та же категория).
+ * Последствие: все пять мастерских выключены в меню строительства до переноса
+ * `empire/city.c`.
+ *
+ * @param resource Тип ресурса (значение enum
+ *   [com.bsl90.exp.julius.city.ResourceType])
+ * @return 1, если производство возможно (пока 0)
+ */
+fun empireCanProduceResourcePotentially(resource: Int): Int = 0

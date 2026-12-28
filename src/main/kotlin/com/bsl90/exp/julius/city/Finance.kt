@@ -64,3 +64,47 @@ fun cityFinanceProcessConstruction(cost: Int) {
  * @return Баланс казны города (пока всегда 0)
  */
 fun cityFinanceTreasury(): Int = 0
+
+/**
+ * Проводит импорт через казну города (`city_finance_process_import`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/finance.c:47` вычитает цену покупки из казны и
+ * добавляет в годовую статью расходов «imports»:
+ * `city_data.finance.treasury -= price;
+ * city_data.finance.this_year.expenses.imports += price;` (`void
+ * city_finance_process_import(int price)` из `city/finance.h:18`; вызывается
+ * из [com.bsl90.exp.julius.building.buildingWarehouseSpaceAddImport]).
+ *
+ * Заглушка: реализация `city/finance.c` ещё не перенесена; no-op.
+ * Последствие: казна не уменьшается и годовая статистика импорта не растёт до
+ * переноса `city/finance.c`; в связке с [com.bsl90.exp.julius.empire.
+ * tradePriceBuy] → 0 эффект нейтрален.
+ *
+ * @param price Цена покупки ресурса
+ */
+fun cityFinanceProcessImport(price: Int) {
+    // Заглушка: city/finance.c списывает price из казны и пишет в расходы импорта.
+}
+
+/**
+ * Проводит экспорт через казну города (`city_finance_process_export`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/finance.c:53` добавляет цену продажи в казну и в
+ * годовую статью доходов «exports», удваивая обе операции при активном
+ * Нептуне (`city_data.religion.neptune_double_trade_active`): `void
+ * city_finance_process_export(int price)` из `city/finance.h:20`; вызывается
+ * из [com.bsl90.exp.julius.building.buildingWarehouseSpaceRemoveExport]).
+ *
+ * Заглушка: реализация `city/finance.c` ещё не перенесена; no-op.
+ * Последствие: казна не увеличивается и годовая статистика экспорта не растёт
+ * до переноса `city/finance.c`; в связке с
+ * [com.bsl90.exp.julius.empire.tradePriceSell] → 0 эффект нейтрален.
+ *
+ * @param price Цена продажи ресурса
+ */
+fun cityFinanceProcessExport(price: Int) {
+    // Заглушка: city/finance.c добавляет price в казну и доходы экспорта
+    // (удвоение при neptune_double_trade_active).
+}

@@ -24,3 +24,22 @@ package com.bsl90.exp.julius.city
  * @return Направление вида города (пока 0 — `DIR_0_TOP`)
  */
 fun cityViewOrientation(): Int = 0
+
+/**
+ * Переводит камеру города на точку (`city_view_go_to_grid_offset`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/view.c` переводит вид города на клетку с смещением
+ * [gridOffset] (`void city_view_go_to_grid_offset(int grid_offset)` из
+ * `city/view.h:45`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] при
+ * предупреждении «город в ловушке»).
+ *
+ * Заглушка: реализация `city/view.c` ещё не перенесена; пустое тело.
+ * Последствие: камера не переводится на проблемную точку «города в ловушке».
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ */
+fun cityViewGoToGridOffset(gridOffset: Int) {
+    // Заглушка: city/view.c переводит камеру на точку.
+}

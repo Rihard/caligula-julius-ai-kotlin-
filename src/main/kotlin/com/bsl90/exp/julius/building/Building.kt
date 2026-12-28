@@ -160,6 +160,19 @@ data class Building(
      */
     var subtypeNativeMeetingCenterId: Int = 0,
 
+    /**
+     * short subtype.warehouse_resource_id — ресурс, хранимый в части склада
+     * (union-алиас `subtype`).
+     *
+     * В C это поле того же union `subtype`, что и [subtypeHouseLevel],
+     * [subtypeFortFigureType], [subtypeOrientation] и
+     * [subtypeNativeMeetingCenterId] (`building/building.h:24`): читается и
+     * пишется модулем складов `building/warehouse.c` для частей склада
+     * (`subtype.warehouse_resource_id`; 0 — `RESOURCE_NONE`, часть пуста).
+     * Отдельное поле вместо holder-класса — см. KDoc файла.
+     */
+    var subtypeWarehouseResourceId: Int = 0,
+
     /** unsigned char road_network_id — идентификатор сети дорог. */
     var roadNetworkId: Int = 0,
 

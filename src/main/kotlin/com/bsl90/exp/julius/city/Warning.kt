@@ -266,6 +266,18 @@ const val WARNING_ENEMY_NEARBY = 50
 const val WARNING_HOUSE_TOO_FAR_FROM_ROAD = 62
 
 /**
+ * Тип предупреждения «город в ловушке» (`WARNING_CITY_BOXED_IN = 63`
+ * из `city/warning.h:57`).
+ */
+const val WARNING_CITY_BOXED_IN = 63
+
+/**
+ * Тип предупреждения «люди в ловушке погибнут»
+ * (`WARNING_CITY_BOXED_IN_PEOPLE_WILL_PERISH = 64` из `city/warning.h:58`).
+ */
+const val WARNING_CITY_BOXED_IN_PEOPLE_WILL_PERISH = 64
+
+/**
  * Показывает предупреждение игроку (`city_warning_show`) — **заглушка**.
  *
  * Точный перенос: `city/warning.c` показывает текст предупреждения по типу

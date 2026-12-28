@@ -209,6 +209,9 @@ const val GROUP_BUILDING_WAREHOUSE = 82
 /** GROUP_BUILDING_WAREHOUSE_STORAGE_EMPTY = 83 — группа изображений пустой ячейки склада. */
 const val GROUP_BUILDING_WAREHOUSE_STORAGE_EMPTY = 83
 
+/** GROUP_BUILDING_WAREHOUSE_STORAGE_FILLED = 84 — группа изображений заполненной ячейки склада. */
+const val GROUP_BUILDING_WAREHOUSE_STORAGE_FILLED = 84
+
 /** GROUP_BUILDING_GOVERNORS_HOUSE = 85 — группа изображений дома наместника. */
 const val GROUP_BUILDING_GOVERNORS_HOUSE = 85
 

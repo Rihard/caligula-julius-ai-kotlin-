@@ -176,3 +176,137 @@ fun cityResourceAddProducedToGranary(amount: Int) {
 fun cityResourceRemoveFromGranary(food: Int, amount: Int) {
     // Заглушка: city/resource.c уменьшает granary_food_stored[food].
 }
+
+/**
+ * Доступен ли второй сорт вина (`city_resource_multiple_wine_available`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:34` возвращает
+ * `city_data.resource.wine_types_available >= 2;` — есть ли в городе доступным
+ * второй сорт вина (`int city_resource_multiple_wine_available(void)` из
+ * `city/resource.h:18`; вызывается из `building/house_evolution.c` —
+ * `has_required_goods_and_services` и `building_house_determine_evolve_text`).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; возвращается 0 —
+ * «второй сорт недоступен». Последствие: при `model.wine > 1` всегда считается,
+ * что второй сорт вина недоступен (`missing.second_wine`, тексты 65/66) —
+ * ветка недостижима при заглушке
+ * [com.bsl90.exp.julius.building.ModelRegistry.modelGetHouse] с `wine = 0`.
+ *
+ * @return 1, если доступен второй сорт вина (пока 0)
+ */
+fun cityResourceMultipleWineAvailable(): Int = 0
+
+/**
+ * Последний использованный склад города (`city_resource_last_used_warehouse`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:69` возвращает
+ * `city_data.resource.last_used_warehouse;` — идентификатор склада, с которого
+ * начинаются массовые операции round-robin (`int
+ * city_resource_last_used_warehouse(void)` из `city/resource.h:28`; вызывается
+ * из [com.bsl90.exp.julius.building.buildingWarehousesAddResource] и
+ * [com.bsl90.exp.julius.building.buildingWarehousesRemoveResource]).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; возвращается 0 —
+ * значение нетронутого состояния `city_data.resource.last_used_warehouse`.
+ * Последствие: round-robin обход складов всегда начинается с здания 1 —
+ * поведение C при нетронутом состоянии.
+ *
+ * @return Идентификатор последнего использованного склада (пока 0)
+ */
+fun cityResourceLastUsedWarehouse(): Int = 0
+
+/**
+ * Запоминает последний использованный склад города
+ * (`city_resource_set_last_used_warehouse`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:74` пишет
+ * `city_data.resource.last_used_warehouse = warehouse_id;` (`void
+ * city_resource_set_last_used_warehouse(int warehouse_id)` из
+ * `city/resource.h:29`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingWarehousesAddResource] и
+ * [com.bsl90.exp.julius.building.buildingWarehousesRemoveResource] при обходе
+ * складов).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; no-op.
+ * Последствие: last-used-warehouse не запоминается — обход всегда начинается с
+ * здания 1 (совпадает с [cityResourceLastUsedWarehouse] → 0).
+ *
+ * @param warehouseId Идентификатор склада
+ */
+fun cityResourceSetLastUsedWarehouse(warehouseId: Int) {
+    // Заглушка: city/resource.c пишет city_data.resource.last_used_warehouse.
+}
+
+/**
+ * Есть ли свободное место в мастерской данного типа
+ * (`city_resource_has_workshop_with_room`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:141` возвращает
+ * `city_data.resource.space_in_workshops[workshop_type] > 0;` — есть ли у
+ * мастерской типа [workshopType] свободный вход сырья (`int
+ * city_resource_has_workshop_with_room(int workshop_type)` из
+ * `city/resource.h:43`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingWarehouseDetermineWorkerTask] для
+ * задачи «сырьё в мастерские»).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; возвращается 0 —
+ * «свободного места нет» (нетронутое состояние `space_in_workshops`).
+ * Последствие: задача кладовщика «сырьё в мастерские» не выбирается до переноса
+ * `city/resource.c`.
+ *
+ * @param workshopType Тип мастерской (значение enum `workshop_type`,
+ *   [com.bsl90.exp.julius.game.WORKSHOP_OLIVES_TO_OIL] и т.п.)
+ * @return 1, если есть свободное место (пока 0)
+ */
+fun cityResourceHasWorkshopWithRoom(workshopType: Int): Int = 0
+
+/**
+ * Добавляет ресурс в счётчики складов города
+ * (`city_resource_add_to_warehouse`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:156` мутит счётчики города:
+ * `city_data.resource.space_in_warehouses[resource] -= amount;
+ * city_data.resource.stored_in_warehouses[resource] += amount;` (`void
+ * city_resource_add_to_warehouse(resource_type resource, int amount)` из
+ * `city/resource.h:48`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingWarehouseAddResource] и
+ * [com.bsl90.exp.julius.building.buildingWarehouseSpaceAddImport]).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; no-op.
+ * Последствие: счётчики `space_in_warehouses`/`stored_in_warehouses` не
+ * ведутся до переноса `city/resource.c` — на поведение склада не влияют
+ * (склад считает `loads_stored` сам).
+ *
+ * @param resource Тип ресурса (значение enum [ResourceType])
+ * @param amount Количество единиц ресурса
+ */
+fun cityResourceAddToWarehouse(resource: Int, amount: Int) {
+    // Заглушка: city/resource.c мутит space_in_warehouses/stored_in_warehouses.
+}
+
+/**
+ * Снимает ресурс из счётчиков складов города
+ * (`city_resource_remove_from_warehouse`) — **заглушка**.
+ *
+ * Точный перенос: `city/resource.c:162` мутит счётчики города:
+ * `city_data.resource.space_in_warehouses[resource] += amount;
+ * city_data.resource.stored_in_warehouses[resource] -= amount;` (`void
+ * city_resource_remove_from_warehouse(resource_type resource, int amount)` из
+ * `city/resource.h:49`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingWarehouseRemoveResource],
+ * [com.bsl90.exp.julius.building.buildingWarehouseRemoveResourceCurse] и
+ * [com.bsl90.exp.julius.building.buildingWarehouseSpaceRemoveExport]).
+ *
+ * Заглушка: реализация `city/resource.c` ещё не перенесена; no-op.
+ * Последствие: счётчики `space_in_warehouses`/`stored_in_warehouses` не
+ * ведутся до переноса `city/resource.c` — на поведение склада не влияют
+ * (склад считает `loads_stored` сам).
+ *
+ * @param resource Тип ресурса (значение enum [ResourceType])
+ * @param amount Количество единиц ресурса
+ */
+fun cityResourceRemoveFromWarehouse(resource: Int, amount: Int) {
+    // Заглушка: city/resource.c мутит space_in_warehouses/stored_in_warehouses.
+}

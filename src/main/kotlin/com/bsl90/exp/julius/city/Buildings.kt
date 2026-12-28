@@ -202,6 +202,26 @@ fun cityBuildingsAddHippodrome() {
 }
 
 /**
+ * Доступна ли постройка триумфальной арки (`city_buildings_triumphal_arch_available`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c:112–115` сравнивает
+ * `city_data.building.triumphal_arches_available >
+ * triumphal_arches_placed` — есть ли незастроенная заработанная арка
+ * (`int city_buildings_triumphal_arch_available(void)` из
+ * `city/buildings.h:26`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMenuUpdate] в правиле `enableNormal`).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; возвращается 0 —
+ * «арок нет» (конвенция «заглушка = нейтральный ноль», как
+ * [cityBuildingsHasSenate]). Последствие: пункт `TRIUMPHAL_ARCH` выключен в
+ * меню строительства до переноса `city/buildings.c`.
+ *
+ * @return 1, если арка доступна (пока всегда 0)
+ */
+fun cityBuildingsTriumphalArchAvailable(): Int = 0
+
+/**
  * Строит триумфальную арку (`city_buildings_build_triumphal_arch`) — **заглушка**.
  *
  * Точный перенос: `city/buildings.c` строит триумфальную арку (`void
@@ -409,3 +429,46 @@ fun cityBuildingsSetMissionPostOperational() {
  * @return 1, если пост работает (пока 0)
  */
 fun cityBuildingsIsMissionPostOperational(): Int = 0
+
+/**
+ * Возвращает идентификатор торгового центра города
+ * (`city_buildings_get_trade_center`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c` возвращает
+ * `city_data.building.trade_center_building_id` — идентификатор торгового
+ * центра (`int city_buildings_get_trade_center(void)` из
+ * `city/buildings.h:19`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] в ветке
+ * `BUILDING_WAREHOUSE`).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; всегда
+ * возвращается 0 — «торгового центра нет» (значение нетронутого
+ * `city_data.building`). Последствие: [cityBuildingsSetTradeCenter] (тоже
+ * заглушка) не запоминает центр — `checkRomeAccess` каждый раз назначает
+ * текущий склад центром.
+ *
+ * @return Идентификатор торгового центра (пока 0)
+ */
+fun cityBuildingsGetTradeCenter(): Int = 0
+
+/**
+ * Записывает идентификатор торгового центра города
+ * (`city_buildings_set_trade_center`) — **заглушка**.
+ *
+ * Точный перенос: `city/buildings.c` пишет [buildingId] в
+ * `city_data.building.trade_center_building_id` (`void
+ * city_buildings_set_trade_center(int building_id)` из
+ * `city/buildings.h:20`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] в ветке
+ * `BUILDING_WAREHOUSE` при отсутствии торгового центра).
+ *
+ * Заглушка: реализация `city/buildings.c` ещё не перенесена; пустое тело.
+ * Последствие: торговый центр не запоминается —
+ * [cityBuildingsGetTradeCenter] (тоже заглушка) всегда возвращает 0,
+ * `checkRomeAccess` каждый раз назначает текущий склад центром.
+ *
+ * @param buildingId Идентификатор здания торгового центра
+ */
+fun cityBuildingsSetTradeCenter(buildingId: Int) {
+    // Заглушка: city/buildings.c пишет id торгового центра в city_data.building.
+}

@@ -70,7 +70,7 @@ fun buildingAnimationOffset(b: Building, imageId: Int, gridOffset: Int): Int {
     }
 
     // Проверка мастерских
-    if (Industry.buildingIsWorkshop(b.type)) {
+    if (buildingIsWorkshop(b.type)) {
         if (b.loadsStored <= 0 || b.numWorkers <= 0) {
             return 0
         }

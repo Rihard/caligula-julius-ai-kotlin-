@@ -123,3 +123,47 @@ fun mapRoutingCalculateDistancesWaterBoat(x: Int, y: Int) {
     // Заглушка: map/routing.c пересчитывает водные расстояния для лодок
     // (clear_distances или route_queue_boat от клетки).
 }
+
+/**
+ * Рассчитывает расстояния маршрутизации от точки (`map_routing_calculate_distances`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `map/routing.c` очищает расстояния и запускает `route_queue`
+ * от клетки `(x, y)` — расчёт расстояний маршрутизации от точки входа в город
+ * (`void map_routing_calculate_distances(int x, int y)` из `map/routing.h:13`;
+ * вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] от точки
+ * входа и в цикле удаления стен/акведуков).
+ *
+ * Заглушка: реализация `map/routing.c` ещё не перенесена; пустое тело.
+ * Последствие: расстояния не пересчитываются — [mapRoutingDistance] всегда 0,
+ * выход города всегда «недостижим».
+ *
+ * @param x Координата X клетки начала
+ * @param y Координата Y клетки начала
+ */
+fun mapRoutingCalculateDistances(x: Int, y: Int) {
+    // Заглушка: map/routing.c пересчитывает расстояния маршрутизации от точки.
+}
+
+/**
+ * Удаляет первый найденный стена или акведук (`map_routing_delete_first_wall_or_aqueduct`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `map/routing.c` ищет в области клетки `(x, y)` первую стену
+ * или акведук и удаляет её — разблокировка маршрута «города в ловушке»
+ * (`void map_routing_delete_first_wall_or_aqueduct(int x, int y)` из
+ * `map/routing.h:19`; вызывается из
+ * [com.bsl90.exp.julius.building.buildingMaintenanceCheckRomeAccess] у входа
+ * и выхода в цикле до 15 итераций).
+ *
+ * Заглушка: реализация `map/routing.c` ещё не перенесена; пустое тело.
+ * Последствие: стены/акведуки не удаляются — заблокированный маршрут не
+ * восстанавливается.
+ *
+ * @param x Координата X клетки
+ * @param y Координата Y клетки
+ */
+fun mapRoutingDeleteFirstWallOrAqueduct(x: Int, y: Int) {
+    // Заглушка: map/routing.c удаляет первый найденный стена или акведук.
+}
