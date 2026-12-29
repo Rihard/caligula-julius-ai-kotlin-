@@ -67,3 +67,64 @@ fun empireCanProduceResource(resource: Int): Int = 0
  * @return 1, если производство возможно (пока 0)
  */
 fun empireCanProduceResourcePotentially(resource: Int): Int = 0
+
+/**
+ * Возвращает идентификатор последнего уязвимого римского города
+ * (`empire_city_get_vulnerable_roman`) — **заглушка**.
+ *
+ * Точный перенос: `empire/city.c:181–193` перебирает массив `cities[]` и
+ * возвращает индекс последнего города в использовании с типом
+ * `EMPIRE_CITY_VULNERABLE_ROMAN`, иначе 0 (`int
+ * empire_city_get_vulnerable_roman(void)` из `empire/city.h:48`; вызывается
+ * из [com.bsl90.exp.julius.city.cityMilitaryDetermineDistantBattleCity]).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; массив городов в
+ * Kotlin не перенесён, возвращается 0 — «город не выбран» (значение
+ * нетронутого C-состояния). Последствие:
+ * [com.bsl90.exp.julius.city.cityMilitaryDetermineDistantBattleCity]
+ * устанавливает `cityData.distantBattle.city = 0` до переноса
+ * `empire/city.c`.
+ *
+ * @return Идентификатор уязвимого римского города (пока всегда 0)
+ */
+fun empireCityGetVulnerableRoman(): Int = 0
+
+/**
+ * Помечает город уязвимым римским (`empire_city_set_vulnerable`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `empire/city.c:330–333` пишет
+ * `cities[city_id].type = EMPIRE_CITY_VULNERABLE_ROMAN` (`void
+ * empire_city_set_vulnerable(int city_id)` из `empire/city.h:52`;
+ * вызывается из static-хелпера `set_city_vulnerable` модуля
+ * `city/military.c` при возврате города в римские после дальней битвы).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; массив городов в
+ * Kotlin не перенесён, no-op. Последствие: тип города не меняется — город не
+ * становится уязвимым римским до переноса `empire/city.c`.
+ *
+ * @param cityId Идентификатор города
+ */
+fun empireCitySetVulnerable(cityId: Int) {
+    // Заглушка: empire/city.c пишет type = EMPIRE_CITY_VULNERABLE_ROMAN.
+}
+
+/**
+ * Помечает город чужим (в дальнем бою) (`empire_city_set_foreign`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `empire/city.c:335–338` пишет
+ * `cities[city_id].type = EMPIRE_CITY_DISTANT_FOREIGN` (`void
+ * empire_city_set_foreign(int city_id)` из `empire/city.h:54`; вызывается из
+ * static-хелпера `set_city_foreign` модуля `city/military.c` при исходе
+ * дальней битвы).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; массив городов в
+ * Kotlin не перенесён, no-op. Последствие: тип города не меняется — город не
+ * становится чужим до переноса `empire/city.c`.
+ *
+ * @param cityId Идентификатор города
+ */
+fun empireCitySetForeign(cityId: Int) {
+    // Заглушка: empire/city.c пишет type = EMPIRE_CITY_DISTANT_FOREIGN.
+}

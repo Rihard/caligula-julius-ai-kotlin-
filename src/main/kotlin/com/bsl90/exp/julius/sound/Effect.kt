@@ -19,6 +19,24 @@ package com.bsl90.exp.julius.sound
 const val SOUND_EFFECT_EXPLOSION = 5
 
 /**
+ * SOUND_EFFECT_FANFARE = 6 — член анонимного C-enum `sound_effect`
+ * (`sound/effect.h:10`) — фанфары сообщения города.
+ *
+ * Полный enum (44 значения) не портирован: добавлено только значение,
+ * используемое `city/message.c` (`play_sound`).
+ */
+const val SOUND_EFFECT_FANFARE = 6
+
+/**
+ * SOUND_EFFECT_FANFARE_URGENT = 7 — член анонимного C-enum `sound_effect`
+ * (`sound/effect.h:11`) — срочные фанфары сообщения города.
+ *
+ * Полный enum (44 значения) не портирован: добавлено только значение,
+ * используемое `city/message.c` (`play_sound` — при `urgent == 1`).
+ */
+const val SOUND_EFFECT_FANFARE_URGENT = 7
+
+/**
  * Воспроизводит звуковой эффект (`sound_effect_play`) — **заглушка**.
  *
  * Точный перенос: `sound/effect.c:14` проверяет, включены ли звуковые эффекты

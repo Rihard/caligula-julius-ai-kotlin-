@@ -74,6 +74,29 @@ enum class TutorialBuildButtons(val value: Int) {
 fun tutorialGetBuildButtons(): Int = TutorialBuildButtons.TUT_BUILD_NORMAL.value
 
 /**
+ * Потолок населения с учётом обучения (`tutorial_get_population_cap`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `game/tutorial.c:95–111` понижает потолок только в
+ * tutorial-сценариях: в сценарии 1 при несобранных fire/collapse/senate
+ * возвращает 80, в сценарии 2 — 150 (не построен granary) / 520 (не
+ * произведено гончарное дело); в остальных сценариях возвращает
+ * `current_cap` как есть (`int tutorial_get_population_cap(int current_cap)`
+ * из `game/tutorial.h:29`; вызывается из
+ * [com.bsl90.exp.julius.city.cityMigrationUpdate] — `update_status`).
+ *
+ * Заглушка: реализация `game/tutorial.c` ещё не перенесена; всегда
+ * возвращается `currentCap` — «туториал не вмешивается» (прецедент файла:
+ * [tutorialExtraFireRisk] → 0). Последствие: в tutorial-сценариях 1/2 потолок
+ * населения не понижается до 80/150/520 — миграция идёт до переданного
+ * потолка (200000) до переноса `game/tutorial.c`.
+ *
+ * @param currentCap Текущий потолок населения
+ * @return Потолок населения (пока без tutorial-поправки — `currentCap`)
+ */
+fun tutorialGetPopulationCap(currentCap: Int): Int = currentCap
+
+/**
  * Надбавка к риску пожара от обучения (`tutorial_extra_fire_risk`) —
  * **заглушка**.
  *
@@ -151,6 +174,22 @@ fun tutorialHandleFire(): Int = 0
  * @return 1, если туториал показал сообщение (пока 0)
  */
 fun tutorialHandleCollapse(): Int = 0
+
+/**
+ * Реакция обучения на эпидемию (`tutorial_on_disease`) — **заглушка**.
+ *
+ * Точный перенос: `game/tutorial.c:197–200` выставляет флаг болезни обучения
+ * 3: `data.tutorial3.disease = 1;` (`void tutorial_on_disease(void)` из
+ * `game/tutorial.h:45`; вызывается из `cause_disease` в `city/health.c:52`
+ * после сообщения эпидемии).
+ *
+ * Заглушка: реализация `game/tutorial.c` ещё не перенесена; no-op.
+ * Последствие: флаг болезни обучения 3 не выставляется — обучение не реагирует
+ * на эпидемию до переноса `game/tutorial.c`.
+ */
+fun tutorialOnDisease() {
+    // Заглушка: game/tutorial.c выставляет data.tutorial3.disease = 1.
+}
 
 /**
  * Реакция обучения на добавление ресурса на склад

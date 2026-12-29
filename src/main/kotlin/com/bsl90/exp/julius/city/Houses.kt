@@ -1,12 +1,15 @@
 package com.bsl90.exp.julius.city
 
 /**
- * Городские дома — первый файл модуля `city/houses.c` (+ `city/houses.h`).
+ * Городские дома — требования городских домов: порт модуля `city/houses.c`
+ * (+ `city/houses.h`).
  *
- * Частичный порт: перенесены только объявления, используемые
- * `building/house_evolution.c` (структура `house_demands` и 2 функции);
- * `city_houses_calculate_culture_demands` и остальные функции модуля будут
- * добавлены при переносе модуля houses.
+ * Тип [HouseDemands] (порт `house_demands` из `city/houses.h:4–34`) со
+ * счётчиками нехватки товаров/услуг (`missing`), требуемых зданий
+ * (`requiring`) и 4 верхними счётчиками культуры; сброс требований
+ * ([cityHousesResetDemands]), геттер статической структуры
+ * ([cityHousesDemands]) и расчёт счётчиков культуры из счётчиков нехватки
+ * ([cityHousesCalculateCultureDemands]).
  */
 
 /**
@@ -18,7 +21,7 @@ package com.bsl90.exp.julius.city
  * `has_required_goods_and_services` (`building/house_evolution.c`) при
  * нехватке товара/услуги; `requiring.*` — при наличии требования; 4 верхних
  * счётчика (`health`, `religion`, `education`, `entertainment`) заполняет
- * `city_houses_calculate_culture_demands` (не перенесён).
+ * [cityHousesCalculateCultureDemands].
  */
 data class HouseDemands(
     /** Вложенная структура `missing` — недостающие товары и услуги. */
@@ -118,34 +121,119 @@ data class HouseDemands(
 }
 
 /**
- * Сбрасывает городские требования домов (`city_houses_reset_demands`) — **заглушка**.
+ * Сбрасывает городские требования домов (`city_houses_reset_demands`,
+ * `city/houses.c:5–29`).
  *
- * Точный перенос: `city/houses.c:5` обнуляет все поля `city_data.houses`
- * (`missing.*` и `requiring.*`; NB: `missing.second_wine` намеренно не
- * очищается — C-комментарий).
- *
- * Заглушка: реализация `city/houses.c` ещё не перенесена; no-op.
- * Последствие: статическая структура не сбрасывается — на логику эволюции не
- * влияет: счётчики пишет только `has_required_goods_and_services`
- * (`building/house_evolution.c`), читает —
- * `city_houses_calculate_culture_demands` (не перенесён).
+ * Обнуляет все поля `cityData.houses.missing.*` **кроме** `secondWine`
+ * (C-комментарий «NB: second_wine purposely not cleared», `houses.c:21`) и
+ * все поля `cityData.houses.requiring.*`. Верхние счётчики культуры
+ * (`health`, `religion`, `education`, `entertainment`) не сбрасываются.
  */
 fun cityHousesResetDemands() {
-    // Заглушка: city/houses.c обнуляет city_data.houses.
+    cityData.houses.missing.fountain = 0
+    cityData.houses.missing.well = 0
+    cityData.houses.missing.entertainment = 0
+    cityData.houses.missing.moreEntertainment = 0
+    cityData.houses.missing.education = 0
+    cityData.houses.missing.moreEducation = 0
+    cityData.houses.missing.religion = 0
+    cityData.houses.missing.secondReligion = 0
+    cityData.houses.missing.thirdReligion = 0
+    cityData.houses.missing.barber = 0
+    cityData.houses.missing.bathhouse = 0
+    cityData.houses.missing.clinic = 0
+    cityData.houses.missing.hospital = 0
+    cityData.houses.missing.food = 0
+    // NB: secondWine purposely not cleared
+
+    cityData.houses.requiring.school = 0
+    cityData.houses.requiring.library = 0
+    cityData.houses.requiring.barber = 0
+    cityData.houses.requiring.bathhouse = 0
+    cityData.houses.requiring.clinic = 0
+    cityData.houses.requiring.religion = 0
 }
 
 /**
- * Возвращает требования городских домов (`city_houses_demands`) — **заглушка**.
+ * Возвращает требования городских домов (`city_houses_demands`,
+ * `city/houses.c:31–34`).
  *
- * Точный перенос: `city/houses.c:31` возвращает `&city_data.houses;` —
- * указатель на статическую структуру в `city_data`.
+ * C-функция возвращает указатель `&city_data.houses` — на статическую
+ * структуру в `city_data`; Kotlin-порт возвращает ссылку на тот же экземпляр
+ * [cityData].houses, а не копию: мутации результата накапливаются в
+ * `cityData.houses`, как в C (советники читают ту же структуру позже).
  *
- * Заглушка: реализация `city/houses.c` ещё не перенесена; возвращается новый
- * [HouseDemands] по умолчанию — zero-init, то же значение, что у нетронутого
- * static. Последствие: накопленные требования не переживают вызов (каждый
- * вызов — новый экземпляр); на логику эволюции не влияет (см.
- * [cityHousesResetDemands]).
- *
- * @return Требования городских домов (всегда новый экземпляр со значениями по умолчанию)
+ * @return Требования городских домов — ссылка на `cityData.houses`
  */
-fun cityHousesDemands(): HouseDemands = HouseDemands()
+fun cityHousesDemands(): HouseDemands = cityData.houses
+
+/**
+ * Рассчитывает счётчики культуры из счётчиков нехватки
+ * (`city_houses_calculate_culture_demands`, `city/houses.c:36–86`).
+ *
+ * Заполняет 4 верхних счётчика `cityData.houses` из `missing.*`:
+ * - **здоровье** — цепочка максимумов `bathhouse → barber → clinic →
+ *   hospital` (значения 1–4); C-quirk: `max` обновляется после первых
+ *   трёх, но **не** после `hospital` (`houses.c:53–55`) — сохраняется
+ *   дословно;
+ * - **образование** — трёхветвевое сравнение `moreEducation` и `education`
+ *   (1 — школы/академии, 2 — библиотеки, 3 — «нужно больше образования» при
+ *   равенстве и хотя бы одном ненулевом);
+ * - **развлечения** — двухветвевое сравнение `entertainment` и
+ *   `moreEntertainment` (1 или 2);
+ * - **религия** — цепочка максимумов `religion → secondReligion →
+ *   thirdReligion` (значения 1–3); `max` переиспользуется из секции
+ *   здоровья и сбрасывается в 0 перед секцией (`houses.c:74`); C-quirk:
+ *   `max` обновляется после первых двух, но **не** после `thirdReligion`
+ *   (`houses.c:83–85`) — сохраняется дословно.
+ */
+fun cityHousesCalculateCultureDemands() {
+    // health
+    cityData.houses.health = 0
+    var max = 0
+    if (cityData.houses.missing.bathhouse > max) {
+        cityData.houses.health = 1
+        max = cityData.houses.missing.bathhouse
+    }
+    if (cityData.houses.missing.barber > max) {
+        cityData.houses.health = 2
+        max = cityData.houses.missing.barber
+    }
+    if (cityData.houses.missing.clinic > max) {
+        cityData.houses.health = 3
+        max = cityData.houses.missing.clinic
+    }
+    if (cityData.houses.missing.hospital > max) {
+        cityData.houses.health = 4
+    }
+    // education
+    cityData.houses.education = 0
+    if (cityData.houses.missing.moreEducation > cityData.houses.missing.education) {
+        cityData.houses.education = 1 // schools(academies?)
+    } else if (cityData.houses.missing.moreEducation < cityData.houses.missing.education) {
+        cityData.houses.education = 2 // libraries
+    } else if (cityData.houses.missing.moreEducation != 0 || cityData.houses.missing.education != 0) {
+        cityData.houses.education = 3 // more education
+    }
+    // entertainment
+    cityData.houses.entertainment = 0
+    if (cityData.houses.missing.entertainment > cityData.houses.missing.moreEntertainment) {
+        cityData.houses.entertainment = 1
+    } else if (cityData.houses.missing.moreEntertainment != 0) {
+        cityData.houses.entertainment = 2
+    }
+    // religion
+    cityData.houses.religion = 0
+    max = 0
+    if (cityData.houses.missing.religion > max) {
+        cityData.houses.religion = 1
+        max = cityData.houses.missing.religion
+    }
+    if (cityData.houses.missing.secondReligion > max) {
+        cityData.houses.religion = 2
+        max = cityData.houses.missing.secondReligion
+    }
+    if (cityData.houses.missing.thirdReligion > max) {
+        cityData.houses.religion = 3
+    }
+}

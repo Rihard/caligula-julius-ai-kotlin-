@@ -10,6 +10,17 @@ package com.bsl90.exp.julius.core
 const val NOT_LOCALIZED = 0
 
 /**
+ * Значение параметра `localizable` — «может быть локализован» (`core/dir.h:11`).
+ *
+ * Член анонимного C-enum `core/dir.h:9–13` (`NOT_LOCALIZED`,
+ * `MAY_BE_LOCALIZED`, `MUST_BE_LOCALIZED`); домашний `core/Dir.kt` в проекте
+ * нет, поэтому константа живёт рядом с io-заглушкой (прецедент
+ * [NOT_LOCALIZED]). Используется `fileExists` модуля `core/file.c` из
+ * `hasVideo` модуля `city/message.c`.
+ */
+const val MAY_BE_LOCALIZED = 1
+
+/**
  * Читает файл целиком в буфер (`io_read_file_into_buffer`, `core/io.h:19`) —
  * **заглушка**.
  *

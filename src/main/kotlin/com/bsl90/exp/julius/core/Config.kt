@@ -10,6 +10,14 @@ package com.bsl90.exp.julius.core
  */
 
 /**
+ * Ключ настройки «фикс призраков 100 лет»
+ * (`CONFIG_GP_FIX_100_YEAR_GHOSTS`) — позиция в enum `config_key`
+ * (`original/src/core/config.h:8`): 2-й элемент, значение 1
+ * (`CONFIG_GP_FIX_IMMIGRATION_BUG = 0`).
+ */
+const val CONFIG_GP_FIX_100_YEAR_GHOSTS = 1
+
+/**
  * Ключ настройки «визуальная обратная связь при удалении»
  * (`CONFIG_UI_VISUAL_FEEDBACK_ON_DELETE`) — позиция в enum `config_key`
  * (`original/src/core/config.h:17`): 11-й элемент, значение 10.

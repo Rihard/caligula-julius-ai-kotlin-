@@ -110,3 +110,47 @@ fun calcGeneralDirection(xFrom: Int, yFrom: Int, xTo: Int, yTo: Int): DirectionT
     }
     return DirectionType.DIR_8_NONE
 }
+
+/**
+ * Зажимает значение в диапазон `[min, max]` (`calc_bound`) — **заглушка**.
+ *
+ * Точный перенос: `core/calc.c:219–228` возвращает `min`, если
+ * `value < min`, `max`, если `value > max`, иначе `value` (`int32_t
+ * calc_bound(int32_t value, int32_t min, int32_t max)` из `core/calc.h:79`;
+ * вызывается из [com.bsl90.exp.julius.city.cityEmperorSetDonationAmount] и
+ * [com.bsl90.exp.julius.city.cityEmperorChangeDonationAmount] для ограничения
+ * суммы пожертвования сбережениями).
+ *
+ * Заглушка: реализация `core/calc.c` ещё не перенесена; возвращается `value`
+ * как есть (прецедент — `difficultyAdjustMoney`, изменение 035: тождество
+ * вместо 0). Последствие: `cityEmperorSetDonationAmount` не ограничивает сумму
+ * пожертвования сбережениями до переноса `core/calc.c`.
+ *
+ * @param value Значение
+ * @param min Нижняя граница диапазона
+ * @param max Верхняя граница диапазона
+ * @return Значение, зажатое в `[min, max]` (пока — как есть)
+ */
+fun calcBound(value: Int, min: Int, max: Int): Int = value
+
+/**
+ * Поправляет значение на процент (`calc_adjust_with_percentage`) — **заглушка**.
+ *
+ * Точный перенос: `core/calc.c:3–6` возвращает `percentage * value / 100` —
+ * процентную долю от значения с целочисленным делением (`int
+ * calc_adjust_with_percentage(int value, int percentage)` из `core/calc.h:19`;
+ * используется `city/finance.c` — оценка налогов и месячный сбор налогов,
+ * проценты при минусовой казне, дань при прибыли).
+ *
+ * Заглушка: реализация `core/calc.c` ещё не перенесена; возвращается `value`
+ * как есть (прецедент — [calcBound], изменение 035: тождество вместо 0).
+ * Последствие: оценка налогов (`cityFinanceEstimateTaxes`) и месячный сбор
+ * (`collectMonthlyTaxes`) идут без поправки процента налога, проценты при
+ * минусовой казне — без 10% годовых, дань при прибыли — без 25% прибыли:
+ * collected-суммы завышены до переноса `core/calc.c`.
+ *
+ * @param value Значение
+ * @param percentage Процент
+ * @return `percentage * value / 100` (пока — `value` как есть)
+ */
+fun calcAdjustWithPercentage(value: Int, percentage: Int): Int = value
