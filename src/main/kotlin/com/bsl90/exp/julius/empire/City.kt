@@ -27,6 +27,33 @@ package com.bsl90.exp.julius.empire
 fun empireCanImportResource(resource: Int): Int = 0
 
 /**
+ * Может ли империя экспортировать ресурс (`empire_can_export_resource`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `empire/city.c:64–75` обходит массив `cities[]`: открытый
+ * торговый город (`type == EMPIRE_CITY_TRADE`, `is_open`), покупающий ресурс
+ * (`buys_resource[resource] == 1`) → 1, иначе 0 (`int
+ * empire_can_export_resource(int resource)` из `empire/city.h:32`; вызывается
+ * из [com.bsl90.exp.julius.city.cityResourceCycleTradeStatus] и
+ * [com.bsl90.exp.julius.city.cityResourceDetermineAvailable] модуля
+ * `city/resource.c`).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; возвращается 0 —
+ * «экспортировать нельзя» (аналогично соседней заглушке
+ * [empireCanImportResource]). Последствие: в
+ * [com.bsl90.exp.julius.city.cityResourceCycleTradeStatus] статус
+ * `TRADE_STATUS_EXPORT` деградирует до `TRADE_STATUS_NONE` при цикле; в
+ * [com.bsl90.exp.julius.city.cityResourceDetermineAvailable]
+ * экспортируемые-only ресурсы не попадают в список доступных — до переноса
+ * `empire/city.c`.
+ *
+ * @param resource Тип ресурса (значение enum
+ *   [com.bsl90.exp.julius.city.ResourceType])
+ * @return 1, если экспорт возможен (пока 0)
+ */
+fun empireCanExportResource(resource: Int): Int = 0
+
+/**
  * Может ли империя производить ресурс (`empire_can_produce_resource`) — **заглушка**.
  *
  * Точный перенос: `empire/city.c` проверяет, может ли империя производить
@@ -127,4 +154,47 @@ fun empireCitySetVulnerable(cityId: Int) {
  */
 fun empireCitySetForeign(cityId: Int) {
     // Заглушка: empire/city.c пишет type = EMPIRE_CITY_DISTANT_FOREIGN.
+}
+
+/**
+ * Считает источники вина в городах империи (`empire_city_count_wine_sources`)
+ * — **заглушка**.
+ *
+ * Точный перенос: `empire/city.c:168–179` перебирает массив `cities[]` с
+ * индекса 1 и считает города в использовании, открытые и продающие вино
+ * (`sells_resource[RESOURCE_WINE]`) (`int
+ * empire_city_count_wine_sources(void)` из `empire/city.h:46`; вызывается из
+ * [com.bsl90.exp.julius.city.cityTradeUpdate] при
+ * `trade_status[RESOURCE_WINE] == TRADE_STATUS_IMPORT`).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; массив городов в
+ * Kotlin не перенесён, возвращается 0 — «источников нет». Последствие:
+ * источники вина из империи не добавляются к [cityData.resource.wineTypesAvailable]
+ * в [com.bsl90.exp.julius.city.cityTradeUpdate] до переноса `empire/city.c`.
+ *
+ * @return Число открытых городов империи, продающих вино (пока всегда 0)
+ */
+fun empireCityCountWineSources(): Int = 0
+
+/**
+ * Запускает торговца империи (`empire_city_generate_trader`) — **заглушка**.
+ *
+ * Точный перенос: `empire/city.c:296–321` перебирает города империи с индекса
+ * 1: для морского города проверяет работающий док
+ * (`city_buildings_has_working_dock`, иначе сообщение
+ * `MESSAGE_NO_WORKING_DOCK` с задержкой 384) и речной вход
+ * (`scenario_map_has_river_entry`), добавляет морской путь
+ * ([com.bsl90.exp.julius.city.cityTradeAddSeaTradeRoute]) или сухопутный
+ * ([com.bsl90.exp.julius.city.cityTradeAddLandTradeRoute]) и вызывает
+ * `generate_trader` (`void empire_city_generate_trader(void)` из
+ * `empire/city.h:58`; вызывается из
+ * [com.bsl90.exp.julius.city.cityTradeUpdate]).
+ *
+ * Заглушка: реализация `empire/city.c` ещё не перенесена; массив городов в
+ * Kotlin не перенесён, no-op. Последствие: торговец не запускается, торговые
+ * пути не пополняются до переноса `empire/city.c`.
+ */
+fun empireCityGenerateTrader() {
+    // Заглушка: empire/city.c выбирает город, проверяет док/речной вход,
+    // добавляет торговый путь и вызывает generate_trader.
 }

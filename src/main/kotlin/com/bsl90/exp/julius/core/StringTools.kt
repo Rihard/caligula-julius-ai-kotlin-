@@ -73,3 +73,27 @@ fun stringToInt(str: ByteArray, offset: Int): Int {
     }
     return result
 }
+
+/**
+ * Копирование байтовой строки с ограничением длины (`string_copy`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `core/string.c:16–29` копирует байты из [src] в [dst] до
+ * терминатора 0 или [maxlength] байт; при заполнении ровно [maxlength]
+ * байт терминатор 0 пишется поверх последнего байта (иначе — в конец);
+ * объявление — `core/string.h:25`.
+ *
+ * Заглушка: реализация `core/string.c` не перенесена; no-op. Последствие:
+ * текст в слот предупреждения не копируется, слот остаётся с нулевым
+ * (пустым) буфером — `cityWarningShowCustom` модуля `city/warning.c`
+ * помечает слот занятым, но текст пустой.
+ *
+ * @param src Буфер с исходной строкой
+ * @param srcOffset Позиция первого байта строки в [src]
+ * @param dst Буфер назначения
+ * @param dstOffset Позиция первого байта в [dst]
+ * @param maxlength Максимальная длина строки назначения
+ */
+fun stringCopy(src: ByteArray, srcOffset: Int, dst: ByteArray, dstOffset: Int, maxlength: Int) {
+    // Заглушка: core/string.c копирует строку с ограничением maxlength.
+}

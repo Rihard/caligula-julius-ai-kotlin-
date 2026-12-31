@@ -27,3 +27,20 @@ package com.bsl90.exp.julius.map
 fun mapImageSet(gridOffset: Int, imageId: Int) {
     // Заглушка: map/image.c устанавливает изображение клетки.
 }
+
+/**
+ * Изображение клетки (`map_image_at`) — **заглушка**.
+ *
+ * Точный перенос: `map/image.c:8–11` возвращает `images.items[grid_offset]`
+ * (статическая память `grid_u16 images` — нулевая).
+ *
+ * Заглушка: реализация `map/image.c` ещё не перенесена; возвращает 0 —
+ * значение нулевой статической памяти. Последствие: `calculateLookup`
+ * модуля вида (`city/View.kt`) считает все клетки невалидными (`0 < 6`) —
+ * таблица `viewToGridOffsetLookup` полностью из -1, `doValidCallback`
+ * не срабатывает — до переноса `map/image.c`.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @return Изображение клетки (пока 0)
+ */
+fun mapImageAt(gridOffset: Int): Int = 0

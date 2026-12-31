@@ -236,3 +236,22 @@ fun scenarioIsTutorial1(): Int = 0
  * @return 1, если запущено второе обучение (пока всегда 0)
  */
 fun scenarioIsTutorial2(): Int = 0
+
+/**
+ * Признак открытой игры (`scenario_is_open_play`) — **заглушка**.
+ *
+ * Точный перенос: `scenario/property.c:91–94` возвращает
+ * `scenario.is_open_play` (`int scenario_is_open_play(void)` из
+ * `scenario/property.h:42`; вызывается из `city/ratings.c:499` — в
+ * [com.bsl90.exp.julius.city.updateFavorRating]: в открытой игре милость
+ * фиксируется на 50 и ранний возврат).
+ *
+ * Заглушка: глобал `scenario` — нулевая инициализация, заполняется
+ * `scenario/scenario.c` (не перенесён); возвращается 0 — «открытая игра не
+ * запущена». Последствие: open-play-ветка
+ * [com.bsl90.exp.julius.city.updateFavorRating] не берётся — милость
+ * пересчитывается всегда штатным сценарием до переноса `scenario/property.c`.
+ *
+ * @return 1, если запущена открытая игра (пока всегда 0)
+ */
+fun scenarioIsOpenPlay(): Int = 0

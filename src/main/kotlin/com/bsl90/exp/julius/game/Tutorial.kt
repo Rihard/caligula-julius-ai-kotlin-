@@ -192,6 +192,26 @@ fun tutorialOnDisease() {
 }
 
 /**
+ * Реакция обучения на заполненное зернохранилище
+ * (`tutorial_on_filled_granary`) — **заглушка**.
+ *
+ * Точный перенос: `game/tutorial.c:202–208` — при
+ * `!data.tutorial2.granary_built` выставляет флаг `granary_built`, обновляет
+ * меню зданий (`building_menu_update()`) и публикует сообщение
+ * `MESSAGE_TUTORIAL_WATER` (`void tutorial_on_filled_granary(void)` из
+ * `game/tutorial.h`; вызывается из static-хелпера `calculate_available_food`
+ * модуля `city/resource.c` при `amount_stored > 400`).
+ *
+ * Заглушка: реализация `game/tutorial.c` ещё не перенесена; no-op.
+ * Последствие: уведомление tutorial о заполненном зернохранилище (> 400 еды)
+ * не показывается — до переноса `game/tutorial.c`.
+ */
+fun tutorialOnFilledGranary() {
+    // Заглушка: game/tutorial.c выставляет granary_built, обновляет меню
+    // зданий и публикует MESSAGE_TUTORIAL_WATER.
+}
+
+/**
  * Реакция обучения на добавление ресурса на склад
  * (`tutorial_on_add_to_warehouse`) — **заглушка**.
  *

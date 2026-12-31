@@ -159,6 +159,30 @@ fun mapGridOffsetToY(gridOffset: Int): Int = 0
 fun mapGridDelta(x: Int, y: Int): Int = y * GRID_SIZE + x
 
 /**
+ * Прибавляет дельту к смещению сетки с проверкой границ (`map_grid_add_delta`).
+ *
+ * Точный перенос чистой арифметики `map/grid.c:72–81`:
+ * `raw_x = grid_offset % GRID_SIZE`, `raw_y = grid_offset / GRID_SIZE`;
+ * если `raw_x + x` или `raw_y + y` выходит за `[0, GRID_SIZE)` → -1, иначе
+ * `grid_offset + mapGridDelta(x, y)`.
+ *
+ * @param gridOffset Смещение клетки на сетке карты
+ * @param x Дельта X
+ * @param y Дельта Y
+ * @return Новое смещение или -1 при выходе за границы сетки
+ */
+fun mapGridAddDelta(gridOffset: Int, x: Int, y: Int): Int {
+    val rawX = gridOffset % GRID_SIZE
+    val rawY = gridOffset / GRID_SIZE
+    if (rawX + x < 0 || rawX + x >= GRID_SIZE ||
+        rawY + y < 0 || rawY + y >= GRID_SIZE
+    ) {
+        return -1
+    }
+    return gridOffset + mapGridDelta(x, y)
+}
+
+/**
  * Смещения сетки по 8 направлениям (`DIRECTION_DELTA` из `map/grid.c:11–13`).
  *
  * C-таблица в форме `OFFSET(x, y) = x + GRID_SIZE·y`:
@@ -209,6 +233,36 @@ data class GridSizeResult(val width: Int, val height: Int)
  * @return Размер карты (пока 0×0)
  */
 fun mapGridSize(): GridSizeResult = GridSizeResult(0, 0)
+
+/**
+ * Ширина карты в клетках (`map_grid_width`) — **заглушка**.
+ *
+ * Точный перенос: `map/grid.c:98–101` возвращает `map_data.width`.
+ *
+ * Заглушка: читает `map_data.width` (глобалл `map/data.h`, модуль
+ * `map/data.c` не перенесён); возвращает 0 — то, что C вернул бы при
+ * нетронутых (нулевых) `map_data.width` (прецедент — [mapGridSize]).
+ * Последствие: `checkCameraBoundaries` модуля вида (`city/View.kt`)
+ * считает границы для карты 0×0.
+ *
+ * @return Ширина карты (пока 0)
+ */
+fun mapGridWidth(): Int = 0
+
+/**
+ * Высота карты в клетках (`map_grid_height`) — **заглушка**.
+ *
+ * Точный перенос: `map/grid.c:103–106` возвращает `map_data.height`.
+ *
+ * Заглушка: читает `map_data.height` (глобалл `map/data.h`, модуль
+ * `map/data.c` не перенесён); возвращает 0 — то, что C вернул бы при
+ * нетронутых (нулевых) `map_data.height` (прецедент — [mapGridSize]).
+ * Последствие: `checkCameraBoundaries` модуля вида (`city/View.kt`)
+ * считает границы для карты 0×0.
+ *
+ * @return Высота карты (пока 0)
+ */
+fun mapGridHeight(): Int = 0
 
 /**
  * Проверяет доступ по дороге.

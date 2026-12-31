@@ -26,3 +26,21 @@ package com.bsl90.exp.julius.game
  * @return 1, если боги включены в настройках (пока всегда 0)
  */
 fun settingGodsEnabled(): Int = 0
+
+/**
+ * Признак включения предупреждений в настройках игры (`setting_warnings`) —
+ * **заглушка**.
+ *
+ * Точный перенос: `game/settings.c:312–315` возвращает `data.warnings`
+ * (`int setting_warnings(void)` из `game/settings.h:60`; мастер-переключатель,
+ * меняется `setting_toggle_warnings`).
+ *
+ * Заглушка: глобал `data` — нулевая инициализация, заполняется
+ * `game/settings.c` (не перенесён); возвращается 0 — `data.warnings` в
+ * нетронутом состоянии. Последствие: 0 — `cityWarningShowCustom` модуля
+ * `city/warning.c` всегда делает ранний возврат, предупреждения не
+ * показываются ни через `cityWarningShow`, ни напрямую.
+ *
+ * @return 1, если предупреждения включены в настройках (пока всегда 0)
+ */
+fun settingWarnings(): Int = 0

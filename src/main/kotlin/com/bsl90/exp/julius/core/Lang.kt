@@ -103,3 +103,25 @@ data class LangMessage(
  * @return Языковое сообщение (всегда дефолтное — заглушка)
  */
 fun langGetMessage(id: Int): LangMessage = LangMessage()
+
+/**
+ * Локализованная строка по группе и индексу (`lang_get_string`) — **заглушка**.
+ *
+ * Точный перенос: `core/lang.c:168–189` обходит
+ * `data.text_data[data.text_entries[group].offset]` по загруженным строкам:
+ * locale-фикс корейского (`LANGUAGE_KOREAN && group == 28 && index == 46` →
+ * `TR_FIX_KOREAN_BUILDING_DOCTORS_CLINIC`), счётчик индекса с пропуском
+ * пустых строк и пропуск непечатных байтов (`< ' '`); объявление —
+ * `core/lang.h:91`.
+ *
+ * Заглушка: строки не загружены (`data.text_entries` заполняется
+ * `core/lang.c`, не перенесён); возвращается `null` — C-`0`/NULL.
+ * Последствие: `cityWarningShow` модуля `city/warning.c` получает
+ * `null`-текст и `cityWarningShowCustom` копирует в слот пустой буфер —
+ * предупреждения показываются без текста.
+ *
+ * @param group Группа текста
+ * @param index Индекс внутри группы
+ * @return Указатель на строку (пока всегда `null` — заглушка)
+ */
+fun langGetString(group: Int, index: Int): ByteArray? = null

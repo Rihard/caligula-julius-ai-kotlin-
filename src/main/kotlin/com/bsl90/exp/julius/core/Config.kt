@@ -10,6 +10,13 @@ package com.bsl90.exp.julius.core
  */
 
 /**
+ * Ключ настройки «фикс бага иммиграции»
+ * (`CONFIG_GP_FIX_IMMIGRATION_BUG`) — позиция в enum `config_key`
+ * (`original/src/core/config.h:7`): 1-й элемент, значение 0.
+ */
+const val CONFIG_GP_FIX_IMMIGRATION_BUG = 0
+
+/**
  * Ключ настройки «фикс призраков 100 лет»
  * (`CONFIG_GP_FIX_100_YEAR_GHOSTS`) — позиция в enum `config_key`
  * (`original/src/core/config.h:8`): 2-й элемент, значение 1
