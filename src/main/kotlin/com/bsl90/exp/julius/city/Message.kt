@@ -1140,7 +1140,7 @@ private fun hasVideo(textId: Int): Int {
         return 0
     }
     val videoFile = ByteArray(FILE_NAME_MAX)
-    encodingToUtf8(msg.video.text, videoFile, FILE_NAME_MAX, 0)
+    encodingToUtf8(msg.video.text!!, videoFile, FILE_NAME_MAX, false)
     return fileExists(videoFile, MAY_BE_LOCALIZED)
 }
 
